@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react"
+import type { DragEvent } from "react"
 import { useAtom, useAtomValue } from "jotai"
 import { RefreshCw } from "lucide-react"
 import { useTitle } from "react-use"
@@ -6,7 +7,12 @@ import { fixedColumnIds, metadata } from "@shared/metadata"
 import type { ColumnID, FixedColumnID, SourceID } from "@shared/types"
 import { currentColumnIDAtom, sourceManagerOpenAtom } from "~/atoms"
 import { primitiveMetadataAtom } from "~/atoms/primitiveMetadataAtom"
-import { getBoardSourceIds, isCategoryBoardColumn, sourcePrefsAtom } from "~/atoms/sourcePrefs"
+import {
+  applySourceOrder,
+  getBoardSourceIds,
+  isCategoryBoardColumn,
+  sourcePrefsAtom,
+} from "~/atoms/sourcePrefs"
 import { SourceBlock } from "~/components/board/source-block"
 import { SourceGridSkeleton } from "~/components/board/source-block-skeleton"
 import { BoardHeader } from "~/components/signalboard/board-header"
@@ -18,12 +24,17 @@ import { Button } from "~/components/ui/button"
 import { getBoardGroups, getBoardMeta, getPreferredKpiGroupIds } from "~/config/boards"
 import { useBoardSources } from "~/hooks/useBoardSources"
 import { computeKpis, formatUpdated, sourceDisplayName } from "~/lib/signal"
+import { type DropEdge, SOURCE_DRAG_MIME, reorderVisibleSourceIds } from "~/lib/source-order"
 import { cn } from "~/lib/utils"
 
 /**
- * One board page: board header + category pills + KPI strip + a source-block grid
+ * One board page: board header + category pills + a source-block grid
  * (one card per source, in the original NewsNow layout). Shared by AI / Finance /
  * Other and by legacy column URLs.
+ *
+ * Cards can be dragged by their handle to reorder within a board; the order is
+ * saved per column in sourcePrefs.order. Dropping a card on a top-bar board tab
+ * moves it to that category (handled in Topbar).
  */
 export function BoardPage({ column }: { column: ColumnID }) {
   const fallbackName = metadata[column]?.name ?? column
@@ -37,13 +48,15 @@ export function BoardPage({ column }: { column: ColumnID }) {
   }, [column, setCurrentColumnID])
 
   const [, setSourceManagerOpen] = useAtom(sourceManagerOpenAtom)
-  const prefs = useAtomValue(sourcePrefsAtom)
+  const [prefs, setPrefs] = useAtom(sourcePrefsAtom)
   const primitiveMetadata = useAtomValue(primitiveMetadataAtom)
 
   const sourceIds = useMemo<SourceID[]>(() => {
     if (isCategoryBoardColumn(column)) return getBoardSourceIds(column, prefs)
-    if (!(fixedColumnIds as readonly string[]).includes(column)) return metadata[column].sources
-    return primitiveMetadata.data[column as FixedColumnID] ?? []
+    if (!(fixedColumnIds as readonly string[]).includes(column)) {
+      return applySourceOrder(column, metadata[column].sources, prefs)
+    }
+    return applySourceOrder(column, primitiveMetadata.data[column as FixedColumnID] ?? [], prefs)
   }, [column, prefs, primitiveMetadata])
 
   const groups = useMemo(() => getBoardGroups(column, sourceIds), [column, sourceIds])
@@ -62,14 +75,73 @@ export function BoardPage({ column }: { column: ColumnID }) {
     return sourceIds.filter(id => allowed.has(id))
   }, [activeGroup, sourceIds])
 
-  const tabs: FilterTab[] = useMemo(() => [
-    { id: "all", label: "全部", count: data.items.length },
-    ...groups.map(group => ({
-      id: group.id,
-      label: group.label,
-      count: group.sourceIds.reduce((sum, id) => sum + (data.stateById.get(id)?.items.length ?? 0), 0),
-    })),
-  ], [data.items.length, data.stateById, groups])
+  // Drag reorder state: id being dragged and the card/edge currently hovered.
+  const [dragId, setDragId] = useState<SourceID | null>(null)
+  const [dropTarget, setDropTarget] = useState<{ id: SourceID, edge: DropEdge } | null>(null)
+
+  useEffect(() => {
+    setDragId(null)
+    setDropTarget(null)
+  }, [column, activeTab])
+
+  const hasSourceDrag = (event: DragEvent<HTMLElement>) =>
+    Array.from(event.dataTransfer.types).includes(SOURCE_DRAG_MIME)
+
+  const edgeFromEvent = (event: DragEvent<HTMLElement>): DropEdge => {
+    const rect = event.currentTarget.getBoundingClientRect()
+    return event.clientX < rect.left + rect.width / 2 ? "before" : "after"
+  }
+
+  const handleDragStart = (id: SourceID, event: DragEvent<HTMLElement>) => {
+    event.dataTransfer.setData(SOURCE_DRAG_MIME, id)
+    event.dataTransfer.setData("text/plain", id)
+    event.dataTransfer.effectAllowed = "move"
+    setDragId(id)
+    setDropTarget(null)
+  }
+
+  const handleDragOver = (id: SourceID, event: DragEvent<HTMLElement>) => {
+    if (!hasSourceDrag(event)) return
+    if (dragId === id) return
+    event.preventDefault()
+    event.dataTransfer.dropEffect = "move"
+    const edge = edgeFromEvent(event)
+    setDropTarget(prev => (prev && prev.id === id && prev.edge === edge ? prev : { id, edge }))
+  }
+
+  const handleDragLeave = (id: SourceID, event: DragEvent<HTMLElement>) => {
+    const next = event.relatedTarget as Node | null
+    if (next && event.currentTarget.contains(next)) return
+    setDropTarget(prev => (prev?.id === id ? null : prev))
+  }
+
+  const handleDrop = (id: SourceID, event: DragEvent<HTMLElement>) => {
+    if (!hasSourceDrag(event)) return
+    event.preventDefault()
+    const fromId = (dragId ?? event.dataTransfer.getData(SOURCE_DRAG_MIME)) as SourceID
+    setDragId(null)
+    setDropTarget(null)
+    if (!fromId || fromId === id) return
+    const edge = dropTarget?.id === id ? dropTarget.edge : edgeFromEvent(event)
+    const nextFull = reorderVisibleSourceIds(sourceIds, visibleSourceIds, fromId, id, edge)
+    if (nextFull === sourceIds) return
+    setPrefs(prev => ({ ...prev, order: { ...prev.order, [column]: nextFull } }))
+  }
+
+  const handleDragEnd = () => {
+    setDragId(null)
+    setDropTarget(null)
+  }
+
+  const tabs: FilterTab[] = useMemo(() => [{
+    id: "all",
+    label: "全部",
+    count: data.items.length,
+  }, ...groups.map(group => ({
+    id: group.id,
+    label: group.label,
+    count: group.sourceIds.reduce((sum, id) => sum + (data.stateById.get(id)?.items.length ?? 0), 0),
+  }))], [data.items.length, data.stateById, groups])
 
   const kpis = useMemo(
     () => computeKpis(groups, sourceIds, data.items, data.activeSourceIds, getPreferredKpiGroupIds(column)),
@@ -175,6 +247,15 @@ export function BoardPage({ column }: { column: ColumnID }) {
                             id={id}
                             state={state}
                             onRefresh={data.refreshOne}
+                            drag={{
+                              dragging: dragId === id,
+                              dropEdge: dropTarget?.id === id ? dropTarget.edge : null,
+                              onDragStart: event => handleDragStart(id, event),
+                              onDragOver: event => handleDragOver(id, event),
+                              onDragLeave: event => handleDragLeave(id, event),
+                              onDrop: event => handleDrop(id, event),
+                              onDragEnd: handleDragEnd,
+                            }}
                           />
                         )
                       })}
