@@ -583,5 +583,61 @@
     "color": "green",
     "interval": 1800000,
     "title": "热播榜"
+  },
+  "signal-arxiv-ai": {
+    "name": "arXiv cs.AI",
+    "column": "tech",
+    "home": "https://arxiv.org/list/cs.AI/recent",
+    "color": "indigo",
+    "interval": 1800000
+  },
+  "signal-openai": {
+    "name": "OpenAI",
+    "column": "tech",
+    "home": "https://openai.com/news/",
+    "color": "emerald",
+    "interval": 3600000
+  },
+  "signal-anthropic": {
+    "name": "Anthropic",
+    "column": "tech",
+    "home": "https://www.anthropic.com/news",
+    "color": "orange",
+    "interval": 3600000
+  },
+  "signal-hn-show": {
+    "name": "Show HN",
+    "column": "tech",
+    "home": "https://news.ycombinator.com/show",
+    "color": "orange",
+    "interval": 300000
+  },
+  "signal-ruanyifeng": {
+    "name": "阮一峰博客",
+    "column": "tech",
+    "home": "https://www.ruanyifeng.com/blog/",
+    "color": "teal",
+    "interval": 3600000
+  },
+  "signal-cnbc": {
+    "name": "CNBC",
+    "column": "finance",
+    "home": "https://www.cnbc.com/",
+    "color": "blue",
+    "interval": 300000
+  },
+  "signal-marketwatch": {
+    "name": "MarketWatch",
+    "column": "finance",
+    "home": "https://www.marketwatch.com/",
+    "color": "indigo",
+    "interval": 300000
+  },
+  "signal-investing": {
+    "name": "Investing.com",
+    "column": "finance",
+    "home": "https://www.investing.com/",
+    "color": "emerald",
+    "interval": 300000
   }
 }

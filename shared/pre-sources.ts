@@ -500,6 +500,65 @@ export const originSources = {
       },
     },
   },
+
+  // ===== 「信号台」新增信号源：AI 看板（column: tech）与金融看板（column: finance）=====
+  // 抓取器集中在 server/sources/signal.ts，id 与本文件键一一对应。
+  "signal-arxiv-ai": {
+    name: "arXiv cs.AI",
+    color: "indigo",
+    column: "tech",
+    interval: Time.Common,
+    home: "https://arxiv.org/list/cs.AI/recent",
+  },
+  "signal-openai": {
+    name: "OpenAI",
+    color: "emerald",
+    column: "tech",
+    interval: Time.Slow,
+    home: "https://openai.com/news/",
+  },
+  "signal-anthropic": {
+    name: "Anthropic",
+    color: "orange",
+    column: "tech",
+    interval: Time.Slow,
+    home: "https://www.anthropic.com/news",
+  },
+  "signal-hn-show": {
+    name: "Show HN",
+    color: "orange",
+    column: "tech",
+    interval: Time.Fast,
+    home: "https://news.ycombinator.com/show",
+  },
+  "signal-ruanyifeng": {
+    name: "阮一峰博客",
+    color: "teal",
+    column: "tech",
+    interval: Time.Slow,
+    home: "https://www.ruanyifeng.com/blog/",
+  },
+  "signal-cnbc": {
+    name: "CNBC",
+    color: "blue",
+    column: "finance",
+    interval: Time.Fast,
+    home: "https://www.cnbc.com/",
+  },
+  "signal-marketwatch": {
+    name: "MarketWatch",
+    color: "indigo",
+    column: "finance",
+    interval: Time.Fast,
+    home: "https://www.marketwatch.com/",
+  },
+  "signal-investing": {
+    name: "Investing.com",
+    color: "emerald",
+    column: "finance",
+    interval: Time.Fast,
+    home: "https://www.investing.com/",
+  },
 } as const satisfies Record<string, OriginSource>
 
 export function genSources() {

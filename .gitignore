@@ -18,3 +18,6 @@ vr/
 
 # local tooling dir (Node 24 runtime has moved to ~/.local/node24; kept to avoid committing any local tooling)
 .tooling/
+
+# macOS
+.DS_Store

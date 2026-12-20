@@ -50,5 +50,13 @@
   "tencent-hot": "tengxunxinwen-zonghezaobao",
   "freebuf": "Freebuf-wangluoanquan",
   "qqvideo-tv-hotsearch": "tengxunshipin-resoubang",
-  "iqiyi-hot-ranklist": "aiqiyi-rebobang"
+  "iqiyi-hot-ranklist": "aiqiyi-rebobang",
+  "signal-arxiv-ai": "arXiv cs.AI",
+  "signal-openai": "OpenAI",
+  "signal-anthropic": "Anthropic",
+  "signal-hn-show": "Show HN",
+  "signal-ruanyifeng": "ruanyifengboke",
+  "signal-cnbc": "CNBC",
+  "signal-marketwatch": "MarketWatch",
+  "signal-investing": "Investing.com"
 }
