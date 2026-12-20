@@ -1,3 +1,4 @@
+import { SOURCE_GRID_CLASS } from "~/components/signalboard/stagger-grid"
 import { Skeleton } from "~/components/ui/skeleton"
 
 /** One source block placeholder mirroring the real card dimensions. */
@@ -31,9 +32,9 @@ export function SourceBlockSkeleton() {
 }
 
 /** Grid of source block placeholders. */
-export function SourceGridSkeleton({ count = 6 }: { count?: number }) {
+export function SourceGridSkeleton({ count = 10 }: { count?: number }) {
   return (
-    <div className="grid gap-space-4 md:grid-cols-2 xl:grid-cols-3">
+    <div className={SOURCE_GRID_CLASS}>
       {Array.from({ length: count }).map((_, index) => (
         <SourceBlockSkeleton key={index} />
       ))}
