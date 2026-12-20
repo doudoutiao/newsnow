@@ -22,7 +22,7 @@ export function SourceIcon({
     <span
       style={sourceAccentStyle(id)}
       className={cn(
-        "relative grid size-8 shrink-0 place-items-center overflow-hidden rounded-[10px] border border-src/30 bg-src/[0.12] text-label text-src-ink",
+        "relative grid size-8 shrink-0 place-items-center overflow-hidden rounded-[10px] border border-src/60 bg-card text-label font-medium text-src-ink",
         className,
       )}
     >

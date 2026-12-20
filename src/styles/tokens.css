@@ -40,6 +40,13 @@
   --src-s: 38%;                   /* base saturation, dark theme */
   --src-l: 70%;                   /* accent lightness: borders, icon tint, dots */
   --src-ink-l: 70%;               /* accent text lightness: tags, rank badges, hovers */
+  /* Monochromatic surface layers for source cards (color-mix weights) ---- */
+  --src-surface-mix: 12%;         /* card body tint over --color-card */
+  --src-head-mix: 20%;            /* card header band tint */
+  --src-border-mix: 42%;          /* resting card border */
+  --src-border-hover-mix: 80%;    /* hover border */
+  --src-divider-mix: 30%;         /* header bottom divider */
+  --src-line-mix: 16%;            /* list dividers */
 
   /* -- RGB companion channels -------------------------------------------- */
   --color-page-rgb: 11 11 13;
@@ -112,7 +119,6 @@
   --text-base: 14px;    /* body baseline */
   --text-panel: 15px;   /* panel titles */
   --text-title: 16px;   /* section titles */
-  --text-kpi: 30px;     /* KPI values */
 
   /* -- Spacing scale ----------------------------------------------------- */
   --space-1: 4px;
@@ -159,6 +165,12 @@
   --src-s: 40%;
   --src-l: 36%;
   --src-ink-l: 27%;
+  --src-surface-mix: 8%;
+  --src-head-mix: 15%;
+  --src-border-mix: 34%;
+  --src-border-hover-mix: 65%;
+  --src-divider-mix: 22%;
+  --src-line-mix: 14%;
 
   --color-page-rgb: 244 243 239;
   --color-card-rgb: 251 250 247;

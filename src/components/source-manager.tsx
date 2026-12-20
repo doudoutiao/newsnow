@@ -132,6 +132,7 @@ export function SourceManager() {
 
   const assignCategory = (id: SourceID, category: SourceCategory) => {
     setPrefs(prev => ({
+      ...prev,
       categories: { ...prev.categories, [id]: category },
       // Assigning a category also brings a removed source back onto its board.
       hidden: prev.hidden.filter(item => item !== id),
@@ -151,7 +152,9 @@ export function SourceManager() {
     setPrefs(EMPTY_SOURCE_PREFS)
   }
 
-  const hasCustomPrefs = Object.keys(prefs.categories).length > 0 || prefs.hidden.length > 0
+  const hasCustomPrefs = Object.keys(prefs.categories).length > 0
+    || prefs.hidden.length > 0
+    || Object.values(prefs.order).some(list => list.length > 0)
 
   if (!open) return null
 
@@ -245,7 +248,7 @@ export function SourceManager() {
                       style={sourceAccentStyle(row.id)}
                       className="flex flex-col gap-2 rounded-inner border border-line bg-page/40 px-3 py-2.5 transition-colors duration-fast ease-out hover:border-src/40 sm:flex-row sm:items-center sm:justify-between"
                     >
-                      <div className="flex min-w-0 items-center gap-2.5">
+                      <div className="flex min-w-0 items-center gap-3">
                         <SourceIcon id={row.id} name={row.name} className="size-7 rounded-md text-micro" />
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-1.5">

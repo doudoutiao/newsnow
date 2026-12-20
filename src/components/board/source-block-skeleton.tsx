@@ -9,7 +9,7 @@ export function SourceBlockSkeleton() {
       aria-hidden
     >
       <div className="flex items-start justify-between gap-2 px-space-4 pb-space-3 pt-space-4">
-        <div className="flex items-center gap-space-2.5">
+        <div className="flex items-center gap-space-3">
           <Skeleton className="size-8 rounded-[10px]" />
           <div className="flex flex-col gap-1.5">
             <Skeleton className="h-4 w-24" />

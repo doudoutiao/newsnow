@@ -31,11 +31,14 @@ export interface SourcePrefs {
   categories: Partial<Record<SourceID, SourceCategory>>
   /** Sources hidden from boards (can be added back from the "More" dialog) */
   hidden: SourceID[]
+  /** Custom card order per board column: column -> ordered source ids */
+  order: Record<string, SourceID[]>
 }
 
 export const EMPTY_SOURCE_PREFS: SourcePrefs = {
   categories: {},
   hidden: [],
+  order: {},
 }
 
 const STORAGE_KEY = "newsnow-source-prefs"
@@ -45,9 +48,9 @@ function isSourceCategory(value: unknown): value is SourceCategory {
 }
 
 function normalizePrefs(input: unknown): SourcePrefs {
-  const result: SourcePrefs = { categories: {}, hidden: [] }
+  const result: SourcePrefs = { categories: {}, hidden: [], order: {} }
   if (!input || typeof input !== "object") return result
-  const raw = input as { categories?: unknown, hidden?: unknown }
+  const raw = input as { categories?: unknown, hidden?: unknown, order?: unknown }
   if (raw.categories && typeof raw.categories === "object") {
     for (const [id, category] of Object.entries(raw.categories)) {
       if (isSourceCategory(category) && (sources as Record<string, unknown>)[id]) {
@@ -62,6 +65,20 @@ function normalizePrefs(input: unknown): SourcePrefs {
         seen.add(id)
         result.hidden.push(id as SourceID)
       }
+    }
+  }
+  if (raw.order && typeof raw.order === "object" && !Array.isArray(raw.order)) {
+    for (const [column, list] of Object.entries(raw.order as Record<string, unknown>)) {
+      if (!column || !Array.isArray(list)) continue
+      const seen = new Set<string>()
+      const ids: SourceID[] = []
+      for (const id of list) {
+        if (typeof id === "string" && (sources as Record<string, unknown>)[id] && !seen.has(id)) {
+          seen.add(id)
+          ids.push(id as SourceID)
+        }
+      }
+      if (ids.length > 0) result.order[column] = ids
     }
   }
   return result
@@ -108,13 +125,33 @@ export function getEffectiveCategory(id: SourceID, prefs: SourcePrefs): SourceCa
   return "other"
 }
 
-/** Source ids currently shown on a category board (preserves sources.json order) */
+/** Apply a saved per-board card order: saved ids first, then any new ids in default order. */
+export function applySourceOrder(column: string, ids: SourceID[], prefs: SourcePrefs): SourceID[] {
+  const saved = prefs.order[column]
+  if (!saved?.length) return ids
+  const allowed = new Set(ids)
+  const seen = new Set<SourceID>()
+  const ordered: SourceID[] = []
+  for (const id of saved) {
+    if (allowed.has(id) && !seen.has(id)) {
+      ordered.push(id)
+      seen.add(id)
+    }
+  }
+  for (const id of ids) {
+    if (!seen.has(id)) ordered.push(id)
+  }
+  return ordered
+}
+
+/** Source ids currently shown on a category board (saved drag order, else sources.json order) */
 export function getBoardSourceIds(column: CategoryBoardColumn, prefs: SourcePrefs): SourceID[] {
   const category = COLUMN_TO_CATEGORY[column]
   const hidden = new Set<SourceID>(prefs.hidden)
-  return (Object.entries(sources) as [SourceID, (typeof sources)[SourceID]][])
+  const ids = (Object.entries(sources) as [SourceID, (typeof sources)[SourceID]][])
     .filter(([id, source]) => !source.redirect && !hidden.has(id) && getEffectiveCategory(id, prefs) === category)
     .map(([id]) => id)
+  return applySourceOrder(column, ids, prefs)
 }
 
 /** All selectable (non-redirect) sources, used by the "More" dialog */

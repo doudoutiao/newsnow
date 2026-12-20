@@ -49,8 +49,54 @@
   animation-delay: calc(var(--sb-index, 0) * var(--stagger-step));
 }
 
-/* Source block accent container: a five-column card (about 230-300px wide)
- * hides the secondary title pill instead of squeezing or overflowing it. */
+/* Responsive source grid: columns follow the container width (auto-fill),
+ * so wider windows or zooming out reveal more columns without fixed
+ * breakpoints. 276px minimum keeps 4 columns at 1280px and 5 at 1536px. */
+.source-grid {
+  grid-template-columns: repeat(auto-fill, minmax(min(276px, 100%), 1fr));
+}
+
+/* Per-source monochromatic card surface (Adobe Color Monochromatic harmony):
+ * one hue per source, with tinted body, header band, accent top bar, tinted
+ * borders and dividers derived by color-mix from the same hue. */
+.source-card {
+  --src-accent: hsl(
+    var(--src-h, 220)
+    calc(var(--src-s) + var(--src-s-offset, 0%))
+    calc(var(--src-l) + var(--src-l-offset, 0%))
+  );
+  background-color: color-mix(in srgb, var(--src-accent) var(--src-surface-mix), var(--color-card));
+  border-color: color-mix(in srgb, var(--src-accent) var(--src-border-mix), transparent);
+}
+
+.source-card:hover {
+  border-color: color-mix(in srgb, var(--src-accent) var(--src-border-hover-mix), transparent);
+}
+
+.source-card-head {
+  background-color: color-mix(in srgb, var(--src-accent) var(--src-head-mix), var(--color-card));
+  border-bottom-color: color-mix(in srgb, var(--src-accent) var(--src-divider-mix), transparent);
+}
+
+.source-card-line {
+  border-color: color-mix(in srgb, var(--src-accent) var(--src-line-mix), transparent);
+}
+
+/* Drag reorder feedback: dim the dragged card and draw an insertion edge. */
+.source-card[data-dragging="true"] {
+  opacity: 0.45;
+}
+
+.source-card[data-drop="before"] {
+  box-shadow: inset 3px 0 0 0 var(--src-accent), var(--shadow-lift);
+}
+
+.source-card[data-drop="after"] {
+  box-shadow: inset -3px 0 0 0 var(--src-accent), var(--shadow-lift);
+}
+
+/* Source block accent container: an unusually narrow card hides the secondary
+ * title pill instead of squeezing or overflowing it. */
 .source-block {
   container-type: inline-size;
 }
