@@ -16,6 +16,9 @@ export const columns = {
   finance: {
     zh: "金融看板",
   },
+  other: {
+    zh: "其他",
+  },
   sports: {
     zh: "体育",
   },
@@ -66,6 +69,22 @@ export const metadata: Metadata = typeSafeObjectFromEntries(typeSafeObjectEntrie
       return [k, {
         name: v.zh,
         sources: updatedSourceIds.filter(id => sources[id] && !sources[id].redirect),
+      }]
+    // 三看板分类列：直接按源的 category 元数据取源（AI / 金融 / 其他）
+    case "tech":
+      return [k, {
+        name: v.zh,
+        sources: typeSafeObjectEntries(sources).filter(([, v]) => v.category === "ai" && !v.redirect).map(([k]) => k),
+      }]
+    case "finance":
+      return [k, {
+        name: v.zh,
+        sources: typeSafeObjectEntries(sources).filter(([, v]) => v.category === "finance" && !v.redirect).map(([k]) => k),
+      }]
+    case "other":
+      return [k, {
+        name: v.zh,
+        sources: typeSafeObjectEntries(sources).filter(([, v]) => v.category === "other" && !v.redirect).map(([k]) => k),
       }]
     default:
       return [k, {

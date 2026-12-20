@@ -599,6 +599,13 @@ export const originSources = {
   },
 } as const satisfies Record<string, OriginSource>
 
+function resolveCategory(source: Pick<Source, "category" | "column">): Source["category"] {
+  if (source.category) return source.category
+  if (source.column === "tech") return "ai"
+  if (source.column === "finance") return "finance"
+  return "other"
+}
+
 export function genSources() {
   const _: [SourceID, Source][] = []
 
@@ -615,27 +622,35 @@ export function genSources() {
     }
     if (source.sub && Object.keys(source.sub).length) {
       Object.entries(source.sub).forEach(([subId, subSource], i) => {
+        const merged = { ...parent, ...subSource }
+        const withCategory = {
+          ...merged,
+          category: resolveCategory(merged as Pick<Source, "category" | "column">),
+        }
         if (i === 0) {
           _.push([
             id,
             {
               redirect: `${id}-${subId}`,
-              ...parent,
-              ...subSource,
+              ...withCategory,
             },
           ] as [any, Source])
         }
-        _.push([`${id}-${subId}`, { ...parent, ...subSource }] as [
+        _.push([`${id}-${subId}`, withCategory] as [
           any,
           Source,
         ])
       })
     } else {
+      const merged = {
+        title: source.title,
+        ...parent,
+      }
       _.push([
         id,
         {
-          title: source.title,
-          ...parent,
+          ...merged,
+          category: resolveCategory(merged as Pick<Source, "category" | "column">),
         },
       ])
     }
