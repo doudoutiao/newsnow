@@ -18,6 +18,11 @@
   --color-card: #141417;          /* card surface */
   --color-soft: #1b1b1f;          /* hover / selected track / secondary surface */
   --color-side: #0f0f12;          /* sidebar, header base */
+  /* Low-opacity ambient depth (radial washes, alpha <= 0.06): one calm
+   * background layer, never a glow or a strong gradient. */
+  --surface-glow:
+    radial-gradient(1100px 540px at 16% -8%, rgb(var(--color-accent-rgb) / 0.06), transparent 62%),
+    radial-gradient(900px 480px at 88% -14%, rgb(var(--color-money-rgb) / 0.04), transparent 60%);
   --color-ink: #f2f2f4;           /* primary text */
   --color-ink-2: #c3c3ca;         /* secondary text, inactive values */
   --color-muted: #8b8b94;         /* labels, axes, footnotes (>= 4.5:1 on every surface) */
@@ -44,7 +49,7 @@
   --src-surface-mix: 12%;         /* card body tint over --color-card */
   --src-head-mix: 20%;            /* card header band tint */
   --src-border-mix: 42%;          /* resting card border */
-  --src-border-hover-mix: 80%;    /* hover border */
+  --src-border-hover-mix: 62%;    /* hover border, soft lift */
   --src-divider-mix: 30%;         /* header bottom divider */
   --src-line-mix: 16%;            /* list dividers */
 
@@ -70,13 +75,14 @@
   /* -- Radii ------------------------------------------------------------- */
   --radius-card: 16px;            /* cards */
   --radius-inner: 12px;           /* nested cards, selected fills */
+  --radius-control: 10px;         /* buttons, icon controls, inputs */
   --radius-pill: 999px;           /* filter pills */
   --radius-track: 3px;            /* share bar track */
 
   /* -- Shadows (restrained layering only, no glow) ----------------------- */
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 1px 1px rgba(0, 0, 0, 0.24);
-  --shadow-lift: 0 10px 26px -14px rgba(0, 0, 0, 0.72), 0 2px 6px rgba(0, 0, 0, 0.38);
-  --shadow-pop: 0 18px 44px -14px rgba(0, 0, 0, 0.68), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.22), 0 4px 12px -8px rgba(0, 0, 0, 0.26);
+  --shadow-lift: 0 1px 2px rgba(0, 0, 0, 0.18), 0 8px 20px -12px rgba(0, 0, 0, 0.38), 0 18px 36px -22px rgba(0, 0, 0, 0.34);
+  --shadow-pop: 0 8px 20px -8px rgba(0, 0, 0, 0.38), 0 24px 48px -24px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(255, 255, 255, 0.06);
 
   /* -- Motion durations -------------------------------------------------- */
   --duration-instant: 100ms;      /* tooltip fade-in */
@@ -119,6 +125,7 @@
   --text-base: 14px;    /* body baseline */
   --text-panel: 15px;   /* panel titles */
   --text-title: 16px;   /* section titles */
+  --text-display: 26px; /* board titles */
 
   /* -- Spacing scale ----------------------------------------------------- */
   --space-1: 4px;
@@ -148,6 +155,10 @@
   --color-ink-2: #404047;
   --color-muted: #67676f;
 
+  --surface-glow:
+    radial-gradient(1100px 540px at 16% -8%, rgb(var(--color-accent-rgb) / 0.05), transparent 62%),
+    radial-gradient(900px 480px at 88% -14%, rgb(var(--color-money-rgb) / 0.035), transparent 60%);
+
   --color-line: rgba(24, 24, 28, 0.10);
   --color-line-strong: rgba(24, 24, 28, 0.20);
 
@@ -168,7 +179,7 @@
   --src-surface-mix: 8%;
   --src-head-mix: 15%;
   --src-border-mix: 34%;
-  --src-border-hover-mix: 65%;
+  --src-border-hover-mix: 52%;
   --src-divider-mix: 22%;
   --src-line-mix: 14%;
 
@@ -190,7 +201,7 @@
   --color-tip-rgb: 238 240 244;
   --color-live-rgb: 59 130 99;
 
-  --shadow-card: 0 1px 2px rgba(24, 24, 28, 0.06), 0 1px 1px rgba(24, 24, 28, 0.04);
-  --shadow-lift: 0 10px 26px -14px rgba(24, 24, 28, 0.20), 0 2px 6px rgba(24, 24, 28, 0.06);
-  --shadow-pop: 0 18px 44px -14px rgba(24, 24, 28, 0.18), 0 0 0 1px rgba(24, 24, 28, 0.06);
+  --shadow-card: 0 1px 2px rgba(24, 24, 28, 0.05), 0 4px 12px -8px rgba(24, 24, 28, 0.07);
+  --shadow-lift: 0 1px 2px rgba(24, 24, 28, 0.04), 0 8px 20px -14px rgba(24, 24, 28, 0.14), 0 16px 32px -22px rgba(24, 24, 28, 0.10);
+  --shadow-pop: 0 8px 20px -10px rgba(24, 24, 28, 0.12), 0 24px 48px -28px rgba(24, 24, 28, 0.16), 0 0 0 1px rgba(24, 24, 28, 0.06);
 }

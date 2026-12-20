@@ -56,7 +56,7 @@ function Item({ info }: { info: ToastItem }) {
 
   return (
     <li
-      className="pointer-events-auto flex items-start gap-2.5 rounded-inner border border-line bg-card px-space-3 py-2.5 text-dense text-ink shadow-pop"
+      className="sb-toast-enter pointer-events-auto flex items-start gap-2.5 rounded-inner border border-line bg-card px-space-3 py-2.5 text-dense text-ink shadow-pop"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >
@@ -66,7 +66,7 @@ function Item({ info }: { info: ToastItem }) {
         ? (
             <button
               type="button"
-              className="shrink-0 rounded-pill border border-line-strong bg-soft px-2.5 py-0.5 text-label text-ink-2 transition-colors duration-fast ease-out hover:border-accent/40 hover:text-ink"
+              className="shrink-0 rounded-control border border-line-strong bg-soft px-2.5 py-0.5 text-label text-ink-2 transition-colors duration-fast ease-out hover:border-accent/40 hover:text-ink"
               onClick={info.action.onClick}
             >
               {info.action.label}
@@ -76,7 +76,7 @@ function Item({ info }: { info: ToastItem }) {
       <button
         type="button"
         aria-label="关闭提示"
-        className="shrink-0 rounded-md p-0.5 text-muted transition-colors duration-fast ease-out hover:bg-soft hover:text-ink-2"
+        className="shrink-0 rounded-control p-0.5 text-muted transition-colors duration-fast ease-out hover:bg-soft hover:text-ink-2"
         onClick={() => hidden(false)}
       >
         <X className="size-3.5 stroke-[1.5]" aria-hidden />

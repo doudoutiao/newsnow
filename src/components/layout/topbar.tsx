@@ -102,7 +102,7 @@ export function Topbar() {
         <Link to="/" className="flex min-w-0 shrink items-center gap-space-3" aria-label="NewsNow 首页">
           <span
             aria-hidden
-            className="grid size-7 shrink-0 place-items-center rounded-[8px] border border-line bg-soft text-accent"
+            className="grid size-7 shrink-0 place-items-center rounded-control border border-line bg-soft text-accent"
           >
             <svg
               viewBox="0 0 24 24"
@@ -155,7 +155,7 @@ export function Topbar() {
             data-theme-toggle
             aria-label={isDark ? "切换到浅色模式" : "切换到深色模式"}
             title={isDark ? "切换到浅色模式" : "切换到深色模式"}
-            className="inline-flex size-8 items-center justify-center rounded-pill text-muted transition-colors duration-fast ease-out hover:bg-soft hover:text-ink"
+            className="inline-flex size-8 items-center justify-center rounded-control text-muted transition-[color,background-color,transform] duration-fast ease-out hover:bg-soft hover:text-ink"
           >
             {isDark
               ? <Sun className="size-4 stroke-[1.5]" aria-hidden />
@@ -168,7 +168,7 @@ export function Topbar() {
             data-source-manager-trigger
             aria-haspopup="dialog"
             aria-expanded={managerOpen}
-            className="inline-flex h-8 items-center gap-1.5 rounded-pill border border-line bg-card px-2.5 text-label text-ink-2 transition-colors duration-fast ease-out hover:border-line-strong hover:text-ink sm:px-3 sm:text-dense"
+            className="inline-flex h-8 items-center gap-1.5 rounded-control border border-line bg-card px-2.5 text-label text-ink-2 transition-[color,background-color,border-color,transform] duration-fast ease-out hover:border-line-strong hover:text-ink sm:px-3 sm:text-dense"
           >
             <MoreHorizontal className="size-4 stroke-[1.5]" aria-hidden />
             更多

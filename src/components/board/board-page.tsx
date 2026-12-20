@@ -18,6 +18,7 @@ import { SourceGridSkeleton } from "~/components/board/source-block-skeleton"
 import { BoardHeader } from "~/components/signalboard/board-header"
 import { EmptyState, ErrorState, StaleOverlay } from "~/components/signalboard/empty-state"
 import { type FilterTab, FilterTabs } from "~/components/signalboard/filter-tabs"
+import { RefreshProgress } from "~/components/signalboard/refresh-progress"
 import { StaggerGrid } from "~/components/signalboard/stagger-grid"
 import { Button } from "~/components/ui/button"
 import { getBoardGroups, getBoardMeta } from "~/config/boards"
@@ -179,6 +180,7 @@ export function BoardPage({ column }: { column: ColumnID }) {
 
   return (
     <section className="w-full">
+      <RefreshProgress active={data.refreshing} />
       <BoardHeader
         eyebrow={meta.eyebrow}
         title={meta.title}

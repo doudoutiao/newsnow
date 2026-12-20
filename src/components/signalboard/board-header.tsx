@@ -30,7 +30,7 @@ export function BoardHeader({
   return (
     <header
       className={cn(
-        "mb-space-6 flex flex-wrap items-end justify-between gap-6 border-b border-line pb-space-5",
+        "mb-space-8 flex flex-wrap items-end justify-between gap-6 border-b border-line pb-space-6",
         className,
       )}
       {...props}
@@ -38,13 +38,13 @@ export function BoardHeader({
       <div className="min-w-0">
         {eyebrow
           ? (
-              <p className="text-label tracking-[0.04em] text-muted">{eyebrow}</p>
+              <p className="text-micro font-medium tracking-[0.12em] text-muted">{eyebrow}</p>
             )
           : null}
-        <h1 className="mt-0.5 text-[22px] font-semibold tracking-[-0.02em] text-ink">{title}</h1>
+        <h1 className="mt-1 text-display font-semibold text-ink">{title}</h1>
         {question
           ? (
-              <p className="mt-1.5 max-w-[62ch] text-dense text-ink-2">{question}</p>
+              <p className="mt-2 max-w-[60ch] text-dense leading-relaxed text-ink-2">{question}</p>
             )
           : null}
       </div>

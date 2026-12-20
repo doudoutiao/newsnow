@@ -23,16 +23,16 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "flex flex-col items-center justify-center gap-3 rounded-inner border border-dashed border-line-strong bg-soft/45 px-6 py-12 text-center",
+        "flex min-h-[320px] flex-col items-center justify-center gap-3 rounded-card border border-dashed border-line-strong bg-soft/35 px-6 py-14 text-center",
         className,
       )}
       {...props}
     >
-      <span className="grid size-9 place-items-center rounded-[10px] border border-line bg-soft text-muted">
+      <span className="grid size-9 place-items-center rounded-control border border-line bg-soft text-muted">
         <Inbox className="size-4 stroke-[1.4]" aria-hidden />
       </span>
-      <span className="text-base font-medium text-ink">{title}</span>
-      <span className="max-w-[34ch] text-dense text-muted">{description}</span>
+      <span className="text-panel font-medium text-ink">{title}</span>
+      <span className="max-w-[34ch] text-dense leading-relaxed text-ink-2">{description}</span>
       {onAction
         ? (
             <Button variant="default" size="sm" onClick={onAction}>
@@ -66,17 +66,17 @@ export function ErrorState({
     <div
       data-tone="error"
       className={cn(
-        "flex flex-col items-center justify-center gap-3 rounded-inner border border-dashed border-line-strong bg-soft/45 px-6 py-12 text-center",
+        "flex min-h-[320px] flex-col items-center justify-center gap-3 rounded-card border border-dashed border-line-strong bg-soft/35 px-6 py-14 text-center",
         className,
       )}
       role="alert"
       {...props}
     >
-      <span className="grid size-9 place-items-center rounded-[10px] border border-down/30 bg-down/10 text-down">
+      <span className="grid size-9 place-items-center rounded-control border border-down/30 bg-down/10 text-down">
         <AlertTriangle className="size-4 stroke-[1.4]" aria-hidden />
       </span>
-      <span className="text-base font-medium text-ink">{title}</span>
-      <span className="max-w-[38ch] text-dense text-muted">
+      <span className="text-panel font-medium text-ink">{title}</span>
+      <span className="max-w-[38ch] text-dense leading-relaxed text-ink-2">
         {stale ? `${description}当前显示的是上一次成功拉取的数据。` : description}
       </span>
       {onRetry

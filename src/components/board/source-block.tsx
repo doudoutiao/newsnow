@@ -63,6 +63,7 @@ export function SourceBlock({ id, state, onRefresh, drag }: SourceBlockProps) {
       data-source-state={currentState}
       data-dragging={drag?.dragging ? "true" : undefined}
       data-drop={drag?.dropEdge ?? undefined}
+      aria-busy={state.isFetching || undefined}
       style={sourceAccentStyle(id)}
       onDragOver={drag?.onDragOver}
       onDragLeave={drag?.onDragLeave}
@@ -134,7 +135,7 @@ export function SourceBlock({ id, state, onRefresh, drag }: SourceBlockProps) {
                   onDragEnd={drag.onDragEnd}
                   title={`拖动排序 ${source?.name ?? id}`}
                   aria-label={`拖动排序 ${source?.name ?? id}`}
-                  className="inline-flex size-7 cursor-grab items-center justify-center rounded-pill text-ink-2 transition-colors duration-fast ease-out hover:bg-src/25 hover:text-src-ink active:cursor-grabbing"
+                  className="inline-flex size-7 cursor-grab items-center justify-center rounded-control text-ink-2 transition-[color,background-color,transform] duration-fast ease-out hover:bg-src/25 hover:text-src-ink active:cursor-grabbing"
                 >
                   <GripVertical className="size-3.5 stroke-[1.5]" aria-hidden />
                 </button>
@@ -146,7 +147,7 @@ export function SourceBlock({ id, state, onRefresh, drag }: SourceBlockProps) {
             disabled={state.isFetching}
             title={`刷新 ${source?.name ?? id}`}
             aria-label={`刷新 ${source?.name ?? id}`}
-            className="inline-flex size-7 shrink-0 items-center justify-center rounded-pill text-ink-2 transition-colors duration-fast ease-out hover:bg-src/25 hover:text-src-ink disabled:opacity-50"
+            className="inline-flex size-7 shrink-0 items-center justify-center rounded-control text-ink-2 transition-[color,background-color,transform] duration-fast ease-out hover:bg-src/25 hover:text-src-ink disabled:opacity-50"
           >
             <RefreshCw className={cn("size-3.5 stroke-[1.5]", state.isFetching && "animate-spin")} aria-hidden />
           </button>
@@ -160,12 +161,7 @@ export function SourceBlock({ id, state, onRefresh, drag }: SourceBlockProps) {
             </div>
           )
         : (
-            <div
-              className={cn(
-                "min-h-0 flex-1 overflow-y-auto px-space-2 pb-space-3 pt-space-2 transition-opacity duration-200",
-                state.isFetching && "opacity-60",
-              )}
-            >
+            <div className="min-h-0 flex-1 overflow-y-auto px-space-2 pb-space-3 pt-space-2">
               {isHottest ? <HottestList items={items} /> : <TimelineList items={items} />}
             </div>
           )}
@@ -194,7 +190,7 @@ function SourceBodyState({ state, onRetry }: { state: SourceState, onRetry: () =
   if (state.isError) {
     return (
       <div role="alert" className="flex h-full flex-col items-center justify-center gap-2.5 px-6 py-8 text-center">
-        <span className="grid size-9 place-items-center rounded-[10px] border border-down/30 bg-down/10 text-down">
+        <span className="grid size-9 place-items-center rounded-control border border-down/30 bg-down/10 text-down">
           <AlertTriangle className="size-4 stroke-[1.4]" aria-hidden />
         </span>
         <span className="text-base font-medium text-ink">获取失败</span>

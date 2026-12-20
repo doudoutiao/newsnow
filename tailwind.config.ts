@@ -50,6 +50,7 @@ const config: Config = {
         base: ["var(--text-base)", { lineHeight: "1.55" }],
         panel: ["var(--text-panel)", { lineHeight: "1.5" }],
         title: ["var(--text-title)", { lineHeight: "1.45" }],
+        display: ["var(--text-display)", { lineHeight: "1.2", letterSpacing: "-0.03em" }],
       },
       spacing: {
         "space-1": "var(--space-1)",
@@ -65,6 +66,7 @@ const config: Config = {
       borderRadius: {
         card: "var(--radius-card)",
         inner: "var(--radius-inner)",
+        control: "var(--radius-control)",
         pill: "var(--radius-pill)",
         track: "var(--radius-track)",
       },

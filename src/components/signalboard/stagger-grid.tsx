@@ -12,7 +12,7 @@ export interface StaggerGridProps extends React.HTMLAttributes<HTMLDivElement> {
   max?: number
 }
 
-/** Responsive source-block grid: columns follow the container width (auto-fill, 280px minimum); 4 columns at 1280px, more on wider viewports or zoomed-out windows. */
+/** Responsive source-block grid: columns follow the container width (auto-fill, 276px minimum); 4 columns at 1280px, more on wider viewports or zoomed-out windows. */
 export const SOURCE_GRID_CLASS = "source-grid grid gap-space-4"
 
 export function StaggerGrid({ max = 8, className, children, ...props }: StaggerGridProps) {

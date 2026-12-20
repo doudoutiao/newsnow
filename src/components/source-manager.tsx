@@ -160,7 +160,7 @@ export function SourceManager() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/55 p-3 backdrop-blur-sm sm:p-8"
+      className="sb-backdrop-enter fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/55 p-3 backdrop-blur-sm sm:p-8"
       role="presentation"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) setOpen(false)
@@ -170,7 +170,7 @@ export function SourceManager() {
         role="dialog"
         aria-modal="true"
         aria-labelledby="source-manager-title"
-        className="my-auto flex max-h-[min(88vh,840px)] w-full max-w-[780px] flex-col overflow-hidden rounded-card border border-line bg-card shadow-pop"
+        className="sb-panel-enter my-auto flex max-h-[min(88vh,840px)] w-full max-w-[780px] flex-col overflow-hidden rounded-card border border-line bg-card shadow-pop"
       >
         <div className="flex items-start justify-between gap-4 border-b border-line px-space-5 pb-space-4 pt-space-5">
           <div className="min-w-0">
@@ -185,7 +185,7 @@ export function SourceManager() {
             type="button"
             aria-label="关闭"
             onClick={() => setOpen(false)}
-            className="inline-flex size-8 shrink-0 items-center justify-center rounded-pill text-muted transition-colors duration-fast ease-out hover:bg-soft hover:text-ink"
+            className="inline-flex size-8 shrink-0 items-center justify-center rounded-control text-muted transition-[color,background-color,transform] duration-fast ease-out hover:bg-soft hover:text-ink"
           >
             <X className="size-4 stroke-[1.5]" aria-hidden />
           </button>
@@ -203,7 +203,7 @@ export function SourceManager() {
               onChange={event => setQuery(event.target.value)}
               placeholder="搜索来源名称、标题或拼音…"
               aria-label="搜索来源"
-              className="h-9 w-full rounded-pill border border-line bg-page pl-9 pr-3 text-dense text-ink placeholder:text-muted focus:border-accent/40 focus:outline-none"
+              className="h-9 w-full rounded-control border border-line bg-page pl-9 pr-3 text-dense text-ink placeholder:text-muted focus:border-accent/40 focus:outline-none"
             />
           </div>
 
@@ -246,7 +246,7 @@ export function SourceManager() {
                     <li
                       key={row.id}
                       style={sourceAccentStyle(row.id)}
-                      className="flex flex-col gap-2 rounded-inner border border-line bg-page/40 px-3 py-2.5 transition-colors duration-fast ease-out hover:border-src/40 sm:flex-row sm:items-center sm:justify-between"
+                      className="flex flex-col gap-2 rounded-inner border border-line bg-page/40 px-3 py-2.5 transition-[border-color,background-color] duration-fast ease-out hover:border-src/50 hover:bg-src/[0.06] sm:flex-row sm:items-center sm:justify-between"
                     >
                       <div className="flex min-w-0 items-center gap-3">
                         <SourceIcon id={row.id} name={row.name} className="size-7 rounded-md text-micro" />
@@ -339,7 +339,7 @@ export function SourceManager() {
                   <button
                     type="button"
                     onClick={resetPrefs}
-                    className="inline-flex items-center gap-1 rounded-pill px-2 py-1 text-label text-muted transition-colors duration-fast ease-out hover:bg-soft hover:text-ink-2"
+                    className="inline-flex items-center gap-1 rounded-control px-2 py-1 text-label text-muted transition-colors duration-fast ease-out hover:bg-soft hover:text-ink-2"
                   >
                     <RotateCcw className="size-3 stroke-[1.5]" aria-hidden />
                     恢复默认
@@ -352,7 +352,7 @@ export function SourceManager() {
               href={Homepage}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-pill px-2 py-1 text-label text-muted transition-colors duration-fast ease-out hover:bg-soft hover:text-ink-2"
+              className="inline-flex items-center gap-1.5 rounded-control px-2 py-1 text-label text-muted transition-colors duration-fast ease-out hover:bg-soft hover:text-ink-2"
             >
               <ExternalLink className="size-3.5 stroke-[1.5]" aria-hidden />
               GitHub
@@ -368,7 +368,7 @@ export function SourceManager() {
                         <button
                           type="button"
                           onClick={logout}
-                          className="inline-flex items-center gap-1.5 rounded-pill border border-line px-2.5 py-1 text-label text-ink-2 transition-colors duration-fast ease-out hover:border-line-strong hover:text-ink"
+                          className="inline-flex items-center gap-1.5 rounded-control border border-line px-2.5 py-1 text-label text-ink-2 transition-colors duration-fast ease-out hover:border-line-strong hover:text-ink"
                         >
                           <LogOut className="size-3.5 stroke-[1.5]" aria-hidden />
                           {userInfo.name ? `退出 ${userInfo.name}` : "退出登录"}
@@ -378,7 +378,7 @@ export function SourceManager() {
                         <button
                           type="button"
                           onClick={login}
-                          className="inline-flex items-center gap-1.5 rounded-pill border border-line px-2.5 py-1 text-label text-ink-2 transition-colors duration-fast ease-out hover:border-line-strong hover:text-ink"
+                          className="inline-flex items-center gap-1.5 rounded-control border border-line px-2.5 py-1 text-label text-ink-2 transition-colors duration-fast ease-out hover:border-line-strong hover:text-ink"
                         >
                           <LogIn className="size-3.5 stroke-[1.5]" aria-hidden />
                           GitHub 登录

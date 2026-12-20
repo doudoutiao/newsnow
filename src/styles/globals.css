@@ -13,7 +13,10 @@
   body {
     margin: 0;
     min-height: 100vh;
-    background: var(--color-page);
+    background-color: var(--color-page);
+    background-image: var(--surface-glow);
+    background-attachment: fixed;
+    background-repeat: no-repeat;
     color: var(--color-ink);
     font-family: var(--font-sans);
     font-size: var(--text-base);
@@ -24,6 +27,12 @@
 
   button:not(:disabled) {
     cursor: pointer;
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+
+  /* Soft press feedback: 1px settle, no bounce or scale jump. */
+  button:not(:disabled):active {
+    transform: translateY(1px);
   }
 
   ::selection {
@@ -44,10 +53,43 @@
 }
 
 /* Staggered entrance: opacity + 6px rise, no scale, no bounce. */
+@keyframes sb-enter {
+  from { opacity: 0; transform: translate3d(0, 6px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes sb-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes sb-panel-enter {
+  from { opacity: 0; transform: translate3d(0, 6px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes sb-toast-enter {
+  from { opacity: 0; transform: translate3d(0, -6px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes sb-progress {
+  from { transform: translateX(-120%); }
+  to { transform: translateX(360%); }
+}
+
 .sb-enter {
   animation: sb-enter var(--duration-enter) var(--ease-spring) both;
   animation-delay: calc(var(--sb-index, 0) * var(--stagger-step));
 }
+
+/* Panel / overlay / toast entrances: short fade + 6px settle, no bounce. */
+.sb-panel-enter { animation: sb-panel-enter var(--duration-hover) var(--ease-out) both; }
+.sb-backdrop-enter { animation: sb-fade-in var(--duration-hover) var(--ease-out) both; }
+.sb-toast-enter { animation: sb-toast-enter var(--duration-hover) var(--ease-out) both; }
+
+/* Auto-refresh hairline: slim accent sweep, never shifts layout. */
+.sb-progress-run { animation: sb-progress 1.35s var(--ease-in-out) infinite; }
 
 /* Responsive source grid: columns follow the container width (auto-fill),
  * so wider windows or zooming out reveal more columns without fixed
@@ -66,6 +108,12 @@
     calc(var(--src-l) + var(--src-l-offset, 0%))
   );
   background-color: color-mix(in srgb, var(--src-accent) var(--src-surface-mix), var(--color-card));
+  /* Soft top sheen over the tinted body (alpha <= 0.08, no glow). */
+  background-image: radial-gradient(
+    120% 70% at 50% 0%,
+    color-mix(in srgb, var(--src-accent) 8%, transparent),
+    transparent 66%
+  );
   border-color: color-mix(in srgb, var(--src-accent) var(--src-border-mix), transparent);
 }
 
