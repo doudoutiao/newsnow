@@ -3,6 +3,7 @@ import * as React from "react"
 import { cn } from "~/lib/utils"
 import { DeltaPill } from "~/components/signalboard/delta-pill"
 import type { KpiDatum } from "~/components/signalboard/types"
+import { Skeleton } from "~/components/ui/skeleton"
 
 /**
  * KPI tile
@@ -126,6 +127,32 @@ export function KpiStrip({
             selected={selectedId === datum.id}
             onSelect={onSelect ? () => onSelect(datum.id) : undefined}
           />
+        </div>
+      ))}
+    </div>
+  )
+}
+
+/** KPI skeleton: reserves space at final dimensions */
+export function KpiSkeleton({ count = 5 }: { count?: number }) {
+  const gridClass = count <= 2
+    ? "grid-cols-2"
+    : count === 3
+      ? "grid-cols-2 sm:grid-cols-3"
+      : "grid-cols-2 sm:grid-cols-3 lg:grid-cols-5"
+
+  return (
+    <div
+      className={cn(
+        "mb-space-5 grid overflow-hidden rounded-card border border-line bg-card shadow-card",
+        gridClass,
+      )}
+    >
+      {Array.from({ length: count }).map((_, index) => (
+        <div key={index} className="flex flex-col gap-2 border-r border-line px-space-5 py-space-4 last:border-r-0">
+          <Skeleton className="h-3 w-20" />
+          <Skeleton className="h-7 w-24" />
+          <Skeleton className="h-3 w-16" />
         </div>
       ))}
     </div>

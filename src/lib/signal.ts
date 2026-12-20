@@ -1,6 +1,6 @@
 import { sources } from "@shared/sources"
 import type { NewsItem, SourceID, SourceResponse } from "@shared/types"
-import type { KpiDatum, RankedSource, SignalItem } from "~/components/signalboard/types"
+import type { KpiDatum, SignalItem } from "~/components/signalboard/types"
 import type { SourceGroup } from "~/config/boards"
 
 /**
@@ -135,6 +135,8 @@ export function toSignalItems(response: SourceResponse, sourceId: SourceID): Sig
     const createdAt = parseTimestamp(raw.pubDate) ?? parseTimestamp(raw.extra?.date) ?? 0
     const info = raw.extra?.info
     const extra = typeof info === "string" ? cleanInline(info) : ""
+    const rawDiff = (raw.extra as { diff?: unknown } | undefined)?.diff
+    const diff = typeof rawDiff === "number" && Number.isFinite(rawDiff) && rawDiff !== 0 ? rawDiff : undefined
 
     items.push({
       id: `${sourceId}:${rawId(raw) || url || title}`,
@@ -142,6 +144,7 @@ export function toSignalItems(response: SourceResponse, sourceId: SourceID): Sig
       url,
       md: cleanSummary(raw.extra?.hover, title),
       extra: extra || undefined,
+      diff,
       hover: typeof raw.extra?.hover === "string" ? raw.extra.hover : undefined,
       createdAt,
       source: label,
@@ -238,25 +241,19 @@ export function computeKpis(
   return kpis
 }
 
-/** Aggregate items by source; share is a percentage (0-100) of the current set, sorted by count desc */
-export function computeRankedSources(boardSourceIds: SourceID[], items: SignalItem[]): RankedSource[] {
-  const counts = new Map<string, number>()
-  for (const item of items) {
-    if (!item.sourceId) continue
-    counts.set(item.sourceId, (counts.get(item.sourceId) ?? 0) + 1)
-  }
-
-  const labels = new Map(boardSourceIds.map(id => [id, sourceDisplayName(id)]))
-  const total = items.length
-  const rows: RankedSource[] = [...counts.entries()].map(([id, count]) => ({
-    id,
-    name: labels.get(id as SourceID) ?? id,
-    count,
-    share: total > 0 ? (count / total) * 100 : 0,
-  }))
-
-  rows.sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "zh-CN"))
-  return rows
+/** Compact relative time for source cards: just now, N minutes/hours/days ago, or month/day */
+export function formatRelativeTime(timestamp: number, now: number = Date.now()): string {
+  if (!timestamp) return ""
+  const diff = now - timestamp
+  const minute = 60_000
+  const hour = 60 * minute
+  const day = 24 * hour
+  if (diff < minute) return "刚刚"
+  if (diff < hour) return `${Math.floor(diff / minute)} 分钟前`
+  if (diff < day) return `${Math.floor(diff / hour)} 小时前`
+  if (diff < 30 * day) return `${Math.floor(diff / day)} 天前`
+  const date = new Date(timestamp)
+  return `${date.getMonth() + 1} 月 ${date.getDate()} 日`
 }
 
 export function formatUpdated(updatedTime: number | null, refreshing: boolean): string | undefined {

@@ -11,8 +11,6 @@
  *   createdAt publish timestamp (from pubDate / extra.date; 0 means unknown)
  */
 
-export type SignalBoardId = "tech" | "finance" | "other" | string
-
 export interface SignalItem {
   id: string
   title: string
@@ -20,6 +18,8 @@ export interface SignalItem {
   url?: string
   md?: string
   extra?: string
+  /** Rank change for hottest sources (positive = moved up) */
+  diff?: number
   image?: string
   hover?: string
   createdAt: number
@@ -47,11 +47,4 @@ export interface KpiDatum {
   smallBase?: number
   lowerIsBetter?: boolean
   estimated?: boolean
-}
-
-export interface RankedSource {
-  id: string
-  name: string
-  count: number
-  share: number
 }

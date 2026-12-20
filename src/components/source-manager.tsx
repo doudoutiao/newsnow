@@ -13,6 +13,7 @@ import {
   sourcePrefsAtom,
 } from "~/atoms/sourcePrefs"
 import { FilterTabs } from "~/components/signalboard/filter-tabs"
+import { SourceIcon } from "~/components/source-icon"
 import { Button } from "~/components/ui/button"
 import { useLogin } from "~/hooks/useLogin"
 import { cn } from "~/lib/utils"
@@ -243,25 +244,7 @@ export function SourceManager() {
                       className="flex flex-col gap-2 rounded-inner border border-line bg-page/40 px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between"
                     >
                       <div className="flex min-w-0 items-center gap-2.5">
-                        <span className="relative grid size-7 shrink-0 place-items-center overflow-hidden rounded-md border border-line bg-soft text-micro text-muted">
-                          {row.name.slice(0, 1)}
-                          <img
-                            src={`/icons/${row.id}.png`}
-                            alt=""
-                            loading="lazy"
-                            className="absolute inset-0 size-full object-cover"
-                            onError={(event) => {
-                              const img = event.currentTarget
-                              const fallback = `/icons/${row.id.split("-")[0]}.png`
-                              if (img.dataset.fallback === "1") {
-                                img.style.display = "none"
-                                return
-                              }
-                              img.dataset.fallback = "1"
-                              img.src = fallback
-                            }}
-                          />
-                        </span>
+                        <SourceIcon id={row.id} name={row.name} className="size-7 rounded-md text-micro" />
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-1.5">
                             <span className="truncate text-dense font-medium text-ink">{row.name}</span>

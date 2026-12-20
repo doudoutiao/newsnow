@@ -12,6 +12,17 @@ export interface FailedSource {
   message: string
 }
 
+export interface SourceState {
+  id: SourceID
+  response?: SourceResponse
+  items: SignalItem[]
+  updatedTime: number | null
+  isPending: boolean
+  isFetching: boolean
+  isError: boolean
+  errorMessage: string | null
+}
+
 function errorMessage(error: unknown): string {
   if (!error) return "未知错误"
   if (typeof error === "string") return error
@@ -20,15 +31,15 @@ function errorMessage(error: unknown): string {
 }
 
 /**
- * Board data loading
+ * Board data loading, grouped per source
  * ---------------------------------------------------------------------------
  * Keeps NewsNow's two API paths:
  *   1. POST /api/s/entire: one cache-table snapshot written into cacheSources;
  *   2. GET  /api/s?id=<id>: per-source fetch (reuses cacheSources when present).
- * Each source gets a ["source", id] query, compatible with the existing
- * useRefetch / useUpdateQuery hooks; manual refresh keeps the force-refresh flow.
+ * Each source gets a ["source", id] query so every source block can render its
+ * own items / loading / error state, while board-level aggregates stay in sync.
  */
-export function useBoardData(sourceIds: SourceID[]) {
+export function useBoardSources(sourceIds: SourceID[]) {
   useEntireQuery(sourceIds)
 
   const queries = useQueries({
@@ -45,50 +56,62 @@ export function useBoardData(sourceIds: SourceID[]) {
     })),
   })
 
-  const items = useMemo<SignalItem[]>(() => {
-    const all: SignalItem[] = []
-    sourceIds.forEach((id, index) => {
-      const data = queries[index]?.data
-      if (data?.items?.length) {
-        all.push(...toSignalItems(data, id))
+  const states = useMemo<SourceState[]>(() => {
+    return sourceIds.map((id, index) => {
+      const query = queries[index]
+      const data = query?.data
+      const updated = Number(data?.updatedTime)
+      return {
+        id,
+        response: data,
+        items: data?.items?.length ? toSignalItems(data, id) : [],
+        updatedTime: Number.isFinite(updated) && updated > 0 ? updated : null,
+        isPending: query?.isPending ?? true,
+        isFetching: query?.isFetching ?? false,
+        isError: query?.isError ?? false,
+        errorMessage: query?.isError ? errorMessage(query.error) : null,
       }
     })
-    // Newest first; items without a publish time go last (stable sort keeps source order).
-    return all.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
   }, [queries, sourceIds])
+
+  const stateById = useMemo(() => {
+    const map = new Map<SourceID, SourceState>()
+    for (const state of states) map.set(state.id, state)
+    return map
+  }, [states])
+
+  const items = useMemo<SignalItem[]>(() => {
+    const all: SignalItem[] = []
+    for (const state of states) all.push(...state.items)
+    return all
+  }, [states])
 
   const activeSourceIds = useMemo(() => {
     const set = new Set<string>()
-    sourceIds.forEach((id, index) => {
-      const data = queries[index]?.data
-      if (data?.items?.length) set.add(id)
-    })
+    for (const state of states) {
+      if (state.items.length > 0) set.add(state.id)
+    }
     return set
-  }, [queries, sourceIds])
+  }, [states])
 
   const failed = useMemo<FailedSource[]>(() => {
     const result: FailedSource[] = []
-    sourceIds.forEach((id, index) => {
-      const query = queries[index]
-      if (query?.isError) {
-        result.push({ id, message: errorMessage(query.error) })
-      }
-    })
+    for (const state of states) {
+      if (state.isError) result.push({ id: state.id, message: state.errorMessage ?? "未知错误" })
+    }
     return result
-  }, [queries, sourceIds])
+  }, [states])
 
   const fetchedAt = useMemo(() => {
     let max = 0
-    for (const query of queries) {
-      const updated = query.data?.updatedTime
-      const ts = typeof updated === "number" ? updated : Number(updated)
-      if (Number.isFinite(ts) && ts > max) max = ts
+    for (const state of states) {
+      if (state.updatedTime && state.updatedTime > max) max = state.updatedTime
     }
     return max || null
-  }, [queries])
+  }, [states])
 
-  const loading = queries.some(query => query.isPending)
-  const refreshing = queries.some(query => query.isFetching)
+  const loading = states.some(state => state.isPending)
+  const refreshing = states.some(state => state.isFetching)
 
   const updateQuery = useUpdateQuery()
   const reload = useCallback(() => {
@@ -99,8 +122,13 @@ export function useBoardData(sourceIds: SourceID[]) {
   const refresh = useCallback(() => {
     if (sourceIds.length) forceRefresh(...sourceIds)
   }, [sourceIds, forceRefresh])
+  const refreshOne = useCallback((id: SourceID) => {
+    forceRefresh(id)
+  }, [forceRefresh])
 
   return {
+    states,
+    stateById,
     items,
     activeSourceIds,
     failed,
@@ -110,5 +138,6 @@ export function useBoardData(sourceIds: SourceID[]) {
     errorMessage: failed[0]?.message ?? null,
     reload,
     refresh,
+    refreshOne,
   }
 }
