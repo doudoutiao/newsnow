@@ -5,6 +5,7 @@ import type { QueryClient } from "@tanstack/react-query"
 import { Toast } from "~/components/common/toast"
 import { Footer } from "~/components/footer"
 import { Topbar } from "~/components/layout/topbar"
+import { SourceManager } from "~/components/source-manager"
 import { useOnReload } from "~/hooks/useOnReload"
 import { usePWA } from "~/hooks/usePWA"
 import { useSync } from "~/hooks/useSync"
@@ -39,6 +40,7 @@ function RootComponent() {
         <Footer />
       </footer>
       <Toast />
+      <SourceManager />
     </div>
   )
 }
