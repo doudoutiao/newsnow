@@ -110,6 +110,20 @@ function rawId(item: NewsItem): string {
   return ""
 }
 
+export const SOURCE_ITEM_LIMIT = 10
+
+/**
+ * Keep only the newest N items for one source block, newest first.
+ * Items without a publish timestamp (e.g. hottest lists) keep their API order
+ * after the dated ones, so ranking order is preserved when no time is given.
+ */
+export function latestSignalItems(items: SignalItem[], limit: number = SOURCE_ITEM_LIMIT): SignalItem[] {
+  if (items.length === 0) return items
+  return [...items]
+    .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+    .slice(0, Math.max(0, limit))
+}
+
 export function sourceDisplayName(id: SourceID): string {
   const source = sources[id]
   if (!source) return id

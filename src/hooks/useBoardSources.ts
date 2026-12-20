@@ -5,7 +5,7 @@ import { fetchSource } from "~/api/source"
 import type { SignalItem } from "~/components/signalboard/types"
 import { useRefetch } from "~/hooks/useRefetch"
 import { useEntireQuery, useUpdateQuery } from "~/hooks/query"
-import { toSignalItems } from "~/lib/signal"
+import { latestSignalItems, toSignalItems } from "~/lib/signal"
 
 export interface FailedSource {
   id: SourceID
@@ -38,6 +38,8 @@ function errorMessage(error: unknown): string {
  *   2. GET  /api/s?id=<id>: per-source fetch (reuses cacheSources when present).
  * Each source gets a ["source", id] query so every source block can render its
  * own items / loading / error state, while board-level aggregates stay in sync.
+ * Every source block shows at most the latest 10 items (newest first); the cap
+ * is applied here so block counts, KPIs and filter counts stay consistent.
  */
 export function useBoardSources(sourceIds: SourceID[]) {
   useEntireQuery(sourceIds)
@@ -64,7 +66,7 @@ export function useBoardSources(sourceIds: SourceID[]) {
       return {
         id,
         response: data,
-        items: data?.items?.length ? toSignalItems(data, id) : [],
+        items: data?.items?.length ? latestSignalItems(toSignalItems(data, id)) : [],
         updatedTime: Number.isFinite(updated) && updated > 0 ? updated : null,
         isPending: query?.isPending ?? true,
         isFetching: query?.isFetching ?? false,
