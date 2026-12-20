@@ -52,7 +52,7 @@ export const originSources = {
   "coolapk": {
     name: "酷安",
     type: "hottest",
-    column: "tech",
+    column: "china",
     color: "green",
     title: "今日最热",
     home: "https://coolapk.com",
@@ -105,6 +105,7 @@ export const originSources = {
       renqi: {
         type: "hottest",
         title: "人气榜",
+        column: "china",
       },
     },
   },
@@ -464,7 +465,7 @@ export const originSources = {
   },
   "freebuf": {
     name: "Freebuf",
-    column: "china",
+    column: "tech",
     title: "网络安全",
     color: "green",
     type: "hottest",

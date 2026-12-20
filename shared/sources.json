@@ -46,7 +46,7 @@
     "title": "今日最热",
     "name": "酷安",
     "type": "hottest",
-    "column": "tech",
+    "column": "china",
     "home": "https://coolapk.com",
     "color": "green",
     "interval": 600000
@@ -129,7 +129,7 @@
     "name": "36氪",
     "type": "hottest",
     "disable": "cf",
-    "column": "tech",
+    "column": "china",
     "home": "https://36kr.com",
     "color": "blue",
     "interval": 600000,
@@ -541,7 +541,7 @@
     "title": "网络安全",
     "name": "Freebuf",
     "type": "hottest",
-    "column": "china",
+    "column": "tech",
     "home": "https://www.freebuf.com/",
     "color": "green",
     "interval": 600000

@@ -11,10 +11,10 @@ export const columns = {
     zh: "国际",
   },
   tech: {
-    zh: "科技",
+    zh: "AI 看板",
   },
   finance: {
-    zh: "财经",
+    zh: "金融看板",
   },
   sports: {
     zh: "体育",
