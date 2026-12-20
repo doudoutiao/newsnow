@@ -16,5 +16,5 @@ package-lock.json
 .specstory/vr/
 vr/
 
-# local node 24 runtime used for better-sqlite3 (see docs/信号台改造方案.md)
+# local tooling dir (Node 24 runtime has moved to ~/.local/node24; kept to avoid committing any local tooling)
 .tooling/
