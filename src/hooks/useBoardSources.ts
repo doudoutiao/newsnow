@@ -39,7 +39,7 @@ function errorMessage(error: unknown): string {
  * Each source gets a ["source", id] query so every source block can render its
  * own items / loading / error state, while board-level aggregates stay in sync.
  * Every source block shows at most the latest 10 items (newest first); the cap
- * is applied here so block counts, KPIs and filter counts stay consistent.
+ * is applied here so block counts and filter counts stay consistent.
  */
 export function useBoardSources(sourceIds: SourceID[]) {
   useEntireQuery(sourceIds)

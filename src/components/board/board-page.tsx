@@ -18,12 +18,11 @@ import { SourceGridSkeleton } from "~/components/board/source-block-skeleton"
 import { BoardHeader } from "~/components/signalboard/board-header"
 import { EmptyState, ErrorState, StaleOverlay } from "~/components/signalboard/empty-state"
 import { type FilterTab, FilterTabs } from "~/components/signalboard/filter-tabs"
-import { KpiSkeleton, KpiStrip } from "~/components/signalboard/kpi-tile"
 import { StaggerGrid } from "~/components/signalboard/stagger-grid"
 import { Button } from "~/components/ui/button"
-import { getBoardGroups, getBoardMeta, getPreferredKpiGroupIds } from "~/config/boards"
+import { getBoardGroups, getBoardMeta } from "~/config/boards"
 import { useBoardSources } from "~/hooks/useBoardSources"
-import { computeKpis, formatUpdated, sourceDisplayName } from "~/lib/signal"
+import { formatUpdated, sourceDisplayName } from "~/lib/signal"
 import { type DropEdge, SOURCE_DRAG_MIME, reorderVisibleSourceIds } from "~/lib/source-order"
 import { cn } from "~/lib/utils"
 
@@ -143,11 +142,6 @@ export function BoardPage({ column }: { column: ColumnID }) {
     count: group.sourceIds.reduce((sum, id) => sum + (data.stateById.get(id)?.items.length ?? 0), 0),
   }))], [data.items.length, data.stateById, groups])
 
-  const kpis = useMemo(
-    () => computeKpis(groups, sourceIds, data.items, data.activeSourceIds, getPreferredKpiGroupIds(column)),
-    [column, data.activeSourceIds, data.items, groups, sourceIds],
-  )
-
   const hasSources = sourceIds.length > 0
   const allFailed = hasSources && !data.loading && !data.refreshing && data.failed.length === sourceIds.length
   const stale = data.items.length > 0 && data.failed.length === sourceIds.length
@@ -197,12 +191,6 @@ export function BoardPage({ column }: { column: ColumnID }) {
           ? <FilterTabs tabs={tabs} value={activeTab} onValueChange={setActiveTab} />
           : null}
       </BoardHeader>
-
-      {loading
-        ? <KpiSkeleton count={5} />
-        : hasSources && !allFailed
-          ? <KpiStrip data={kpis} columns={kpis.length >= 5 ? 5 : kpis.length >= 3 ? 3 : 2} />
-          : null}
 
       <StaleOverlay stale={stale}>
         {!hasSources

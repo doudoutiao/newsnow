@@ -59,7 +59,6 @@ export interface SourceGroup {
   id: string
   label: string
   sourceIds: SourceID[]
-  kpiBaseline?: string
 }
 
 const AI_GROUPS: SourceGroup[] = [
@@ -75,13 +74,11 @@ const AI_GROUPS: SourceGroup[] = [
       "signal-minimax",
       "signal-seed",
     ],
-    kpiBaseline: "7 个官方源",
   },
   {
     id: "research",
     label: "论文研究",
     sourceIds: ["signal-arxiv-ai", "aihot"],
-    kpiBaseline: "arXiv · AIHOT",
   },
   {
     id: "community",
@@ -116,7 +113,6 @@ const FINANCE_GROUPS: SourceGroup[] = [
       "fastbull-express",
       "jin10",
     ],
-    kpiBaseline: "6 个快讯源",
   },
   {
     id: "depth",
@@ -132,7 +128,6 @@ const FINANCE_GROUPS: SourceGroup[] = [
     id: "overseas",
     label: "海外媒体",
     sourceIds: ["signal-cnbc", "signal-marketwatch", "signal-investing"],
-    kpiBaseline: "CNBC 等 3 源",
   },
 ]
 
@@ -142,12 +137,6 @@ const OTHER_GROUP_DEFS = [
   { id: "sports", label: "体育", columns: ["sports"] },
   { id: "extra", label: "更多来源", columns: [] },
 ] as const
-
-const KPI_GROUP_IDS: Record<CategoryBoardColumn, string[]> = {
-  tech: ["models", "research"],
-  finance: ["flash", "overseas"],
-  other: ["domestic", "international"],
-}
 
 /**
  * Filter groups for the current board:
@@ -195,13 +184,6 @@ export function getBoardGroups(column: ColumnID, boardSourceIds: SourceID[]): So
   }
 
   return groups
-}
-
-export function getPreferredKpiGroupIds(column: ColumnID): string[] {
-  if (column === "tech" || column === "finance" || column === "other") {
-    return KPI_GROUP_IDS[column]
-  }
-  return []
 }
 
 export function getBoardMeta(column: ColumnID, fallbackName: string): BoardMeta {

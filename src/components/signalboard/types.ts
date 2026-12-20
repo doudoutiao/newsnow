@@ -32,19 +32,3 @@ export interface SignalItem {
   /** Whether this item is estimated (estimates must be labeled) */
   estimated?: boolean
 }
-
-export interface KpiDatum {
-  id: string
-  label: string
-  value: string
-  unit?: string
-  /** Delta value; baseline is a one-or-two word comparison label */
-  delta?: number | null
-  baseline?: string
-  /** Small-base guard: hide percentages when the base is below this value */
-  base?: number
-  /** Small-base threshold, default 5; volatile metrics like "new today" may use 10 */
-  smallBase?: number
-  lowerIsBetter?: boolean
-  estimated?: boolean
-}

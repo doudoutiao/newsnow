@@ -50,7 +50,6 @@ const config: Config = {
         base: ["var(--text-base)", { lineHeight: "1.55" }],
         panel: ["var(--text-panel)", { lineHeight: "1.5" }],
         title: ["var(--text-title)", { lineHeight: "1.45" }],
-        kpi: ["var(--text-kpi)", { lineHeight: "1.1" }],
       },
       spacing: {
         "space-1": "var(--space-1)",

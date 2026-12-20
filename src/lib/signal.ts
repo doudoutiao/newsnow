@@ -1,21 +1,14 @@
 import { sources } from "@shared/sources"
 import type { NewsItem, SourceID, SourceResponse } from "@shared/types"
-import type { KpiDatum, SignalItem } from "~/components/signalboard/types"
-import type { SourceGroup } from "~/config/boards"
+import type { SignalItem } from "~/components/signalboard/types"
 
 /**
- * NewsNow raw data -> SignalItem and derived metrics
- * ---------------------------------------------------------------------------
- * Every number is computed from API items; nothing is fabricated:
- *   - New today = items whose createdAt falls after local midnight; delta compares with yesterday;
- *   - Total items = all currently aggregated items;
- *   - Covered sources = sources returning at least one item / configured sources on the board;
- *   - Group KPI = item count inside that filter group.
+ * NewsNow raw data -> SignalItem normalization and display formatting.
+ * Fields are mapped from the real API response without rewriting content.
  */
 
 const SECONDS_THRESHOLD = 1e11
 const SUMMARY_MAX = 280
-const DAY_MS = 86_400_000
 
 export function parseTimestamp(value: unknown): number | null {
   if (value === null || value === undefined || value === "") return null
@@ -168,91 +161,6 @@ export function toSignalItems(response: SourceResponse, sourceId: SourceID): Sig
   }
 
   return items
-}
-
-export interface KpiOptions {
-  now?: Date
-}
-
-export function computeKpis(
-  groups: SourceGroup[],
-  boardSourceIds: SourceID[],
-  items: SignalItem[],
-  activeSourceIds: Set<string>,
-  preferredGroupIds: string[],
-  options: KpiOptions = {},
-): KpiDatum[] {
-  const now = options.now ?? new Date()
-  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()
-  const startOfYesterday = startOfToday - DAY_MS
-
-  let today = 0
-  let yesterday = 0
-  for (const item of items) {
-    if (!item.createdAt) continue
-    if (item.createdAt >= startOfToday) today += 1
-    else if (item.createdAt >= startOfYesterday) yesterday += 1
-  }
-
-  const delta = yesterday > 0 ? ((today - yesterday) / yesterday) * 100 : 0
-
-  const kpis: KpiDatum[] = [
-    {
-      id: "today",
-      label: "今日新增",
-      value: today.toLocaleString("zh-CN"),
-      unit: "条",
-      delta,
-      base: yesterday,
-      // Feeds only keep a rolling window (30 items per source), so yesterday is
-      // systematically undercounted; below 100 items show "was N" instead of a
-      // noisy percentage.
-      smallBase: 100,
-      baseline: "较昨日",
-    },
-    {
-      id: "total",
-      label: "收录条目",
-      value: items.length.toLocaleString("zh-CN"),
-      unit: "条",
-      delta: null,
-      baseline: "全部来源",
-    },
-    {
-      id: "sources",
-      label: "覆盖来源",
-      value: activeSourceIds.size.toLocaleString("zh-CN"),
-      unit: "个",
-      delta: null,
-      baseline: `接入 ${boardSourceIds.length} 个`,
-    },
-  ]
-
-  // Group KPIs: prefer the board's configured groups, then fill up to two from the rest.
-  const chosen: SourceGroup[] = []
-  const groupById = new Map(groups.map(group => [group.id, group]))
-  for (const id of preferredGroupIds) {
-    const group = groupById.get(id)
-    if (group && !chosen.includes(group)) chosen.push(group)
-  }
-  for (const group of groups) {
-    if (chosen.length >= 2) break
-    if (!chosen.includes(group)) chosen.push(group)
-  }
-  for (const group of chosen.slice(0, 2)) {
-    const members = new Set<string>(group.sourceIds)
-    const count = items.filter(item => item.sourceId && members.has(item.sourceId)).length
-    kpis.push({
-      id: `group-${group.id}`,
-      label: group.label,
-      value: count.toLocaleString("zh-CN"),
-      unit: "条",
-      delta: null,
-      baseline: group.kpiBaseline ?? `${group.sourceIds.length} 个来源`,
-    })
-  }
-
-  return kpis
 }
 
 /** Compact relative time for source cards: just now, N minutes/hours/days ago, or month/day */
