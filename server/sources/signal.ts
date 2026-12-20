@@ -152,7 +152,7 @@ const seed = defineSource(async () => {
   }
 
   if (!news.length) throw new Error("Cannot fetch seed sitemap")
-  return news.sort((a, b) => (b.pubDate ?? 0) - (a.pubDate ?? 0))
+  return news.sort((a, b) => Number(b.pubDate ?? 0) - Number(a.pubDate ?? 0))
 })
 
 export default defineSource({

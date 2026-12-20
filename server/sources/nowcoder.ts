@@ -15,7 +15,7 @@ export default defineSource(async () => {
   const res: Res = await myFetch(url)
   return res.data.result
     .map((k) => {
-      let url, id
+      let url: string | undefined, id: string | undefined
       if (k.type === 74) {
         url = `https://www.nowcoder.com/feed/main/detail/${k.uuid}`
         id = k.uuid
@@ -24,9 +24,10 @@ export default defineSource(async () => {
         id = k.id
       }
       return {
-        id,
+        id: id ?? "",
         title: k.title,
-        url,
+        url: url ?? "",
       }
     })
+    .filter(k => k.id && k.url)
 })

@@ -25,9 +25,24 @@
   <meta name="twitter:description" content="实时新闻聚合阅读器，汇集全球热点新闻，提供优雅的阅读体验" />
   <meta name="twitter:image" content="https://newsnow.busiyi.world/og-image.svg" />
 
-  <meta name="theme-color" content="#3C282B" />
-  <link rel="preload" href="/Baloo2-Bold.subset.ttf" as="font" type="font/ttf" crossorigin>
+  <meta name="theme-color" content="#0b0b0d" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+
+  <!-- Apply the saved theme before first paint to avoid a light/dark flash. -->
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem("newsnow-theme");
+        var dark = stored !== "light";
+        var root = document.documentElement;
+        root.classList.toggle("dark", dark);
+        root.classList.toggle("light", !dark);
+        root.style.colorScheme = dark ? "dark" : "light";
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute("content", dark ? "#0b0b0d" : "#f4f3ef");
+      } catch (e) { }
+    })();
+  </script>
 
   <!-- Schema.org markup for Google -->
   <script type="application/ld+json">

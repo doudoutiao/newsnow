@@ -1,58 +1,82 @@
-@import url(@unocss/reset/tailwind.css);
-@import url(overlayscrollbars/overlayscrollbars.css);
+@import "./tokens.css";
 
-html,
-body,
-#app {
-  height: 100vh;
-  margin: 0;
-  padding: 0;
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    background: var(--color-page);
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--color-page);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--color-accent) 28%, transparent);
+  }
+
+  :focus-visible {
+    outline: 2px solid color-mix(in srgb, var(--color-accent) 70%, transparent);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
 }
 
-@font-face {
-  font-family: 'Baloo 2';
-  src: url("/Baloo2-Bold.subset.ttf");
+/* Tabular digits keep numeric columns from jittering when values change. */
+.tnum {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
 }
 
-
-html.dark {
-  color-scheme: dark;
+/* Staggered entrance: opacity + 6px rise, no scale, no bounce. */
+.sb-enter {
+  animation: sb-enter var(--duration-enter) var(--ease-spring) both;
+  animation-delay: calc(var(--sb-index, 0) * var(--stagger-step));
 }
 
-body {
-  --at-apply: color-base bg-base sprinkle-primary text-base;
-  -moz-user-select: none;
-  -webkit-user-select: none;
-  user-select: none;
+/* Native scrollbar: thin, low-contrast and theme-aware. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--color-ink) 18%, transparent) transparent;
 }
 
-button:disabled {
-  cursor: not-allowed;
-  pointer-events: all !important;
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
 }
 
-::-webkit-scrollbar-thumb {
+*::-webkit-scrollbar-thumb {
   border-radius: 8px;
+  background: color-mix(in srgb, var(--color-ink) 16%, transparent);
 }
 
-/* https://github.com/KingSora/OverlayScrollbars/blob/master/packages/overlayscrollbars/src/styles/themes.scss */
-.dark .os-theme-dark {
-  --os-handle-bg: rgba(255, 255, 255, 0.44);
-  --os-handle-bg-hover: rgba(255, 255, 255, 0.55);
-  --os-handle-bg-active: rgba(255, 255, 255, 0.66);
+*::-webkit-scrollbar-track {
+  background: transparent;
 }
 
-
-*, a, button {
-  cursor: default;
-  user-select: none;
-}
-
-#dropdown-menu li {
-  --at-apply: hover:bg-neutral-400/10 rounded-md flex items-center p-1 gap-1;
-}
-
-
-.grabbing * {
-  cursor: grabbing;
+/* Respect the system reduced-motion setting. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
 }

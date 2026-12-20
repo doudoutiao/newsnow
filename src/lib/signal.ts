@@ -1,0 +1,270 @@
+import { sources } from "@shared/sources"
+import type { NewsItem, SourceID, SourceResponse } from "@shared/types"
+import type { KpiDatum, RankedSource, SignalItem } from "~/components/signalboard/types"
+import type { SourceGroup } from "~/config/boards"
+
+/**
+ * NewsNow raw data -> SignalItem and derived metrics
+ * ---------------------------------------------------------------------------
+ * Every number is computed from API items; nothing is fabricated:
+ *   - New today = items whose createdAt falls after local midnight; delta compares with yesterday;
+ *   - Total items = all currently aggregated items;
+ *   - Covered sources = sources returning at least one item / configured sources on the board;
+ *   - Group KPI = item count inside that filter group.
+ */
+
+const SECONDS_THRESHOLD = 1e11
+const SUMMARY_MAX = 280
+const DAY_MS = 86_400_000
+
+export function parseTimestamp(value: unknown): number | null {
+  if (value === null || value === undefined || value === "") return null
+  if (typeof value === "number") {
+    if (!Number.isFinite(value) || value <= 0) return null
+    return value < SECONDS_THRESHOLD ? Math.round(value * 1000) : Math.round(value)
+  }
+  if (typeof value === "string") {
+    const trimmed = value.trim()
+    if (!trimmed) return null
+    if (/^\d+$/.test(trimmed)) {
+      const n = Number(trimmed)
+      if (!Number.isFinite(n) || n <= 0) return null
+      return n < SECONDS_THRESHOLD ? n * 1000 : n
+    }
+    const parsed = Date.parse(trimmed)
+    return Number.isNaN(parsed) ? null : parsed
+  }
+  return null
+}
+
+export function normalizeUrl(value: unknown): string {
+  if (typeof value === "string") {
+    const trimmed = value.trim()
+    return /^https?:\/\//i.test(trimmed) ? trimmed : ""
+  }
+  if (Array.isArray(value)) {
+    const entries = value.filter(
+      (entry): entry is Record<string, unknown> => typeof entry === "object" && entry !== null,
+    )
+    const pick
+      = entries.find(entry => entry.rel === "alternate" && typeof entry.href === "string")
+        ?? entries.find(entry => entry.type === "text/html" && typeof entry.href === "string")
+        ?? entries.find(entry => typeof entry.href === "string")
+    const href = typeof pick?.href === "string" ? pick.href.trim() : ""
+    return /^https?:\/\//i.test(href) ? href : ""
+  }
+  return ""
+}
+
+const ENTITIES: Record<string, string> = {
+  "&amp;": "&",
+  "&lt;": "<",
+  "&gt;": ">",
+  "&quot;": "\"",
+  "&#39;": "'",
+  "&#x27;": "'",
+  "&nbsp;": " ",
+}
+
+function decodeEntities(text: string): string {
+  return text.replace(/&(?:amp|lt|gt|quot|#39|#x27|nbsp);/g, match => ENTITIES[match] ?? match)
+}
+
+export function cleanInline(value: unknown): string {
+  if (typeof value !== "string") return ""
+  return decodeEntities(value.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim()
+}
+
+function cleanSummary(hover: unknown, title: string): string | undefined {
+  let text = cleanInline(hover)
+  if (!text) return undefined
+
+  // Some flash sources repeat the headline as a leading "【…】" prefix; strip it when duplicated.
+  const bracket = text.match(/^【([^】]{2,})】\s*/)
+  if (bracket) {
+    const inside = bracket[1].trim()
+    if (
+      title.startsWith(inside.slice(0, 12))
+      || inside.startsWith(title.slice(0, 12))
+      || title.includes(inside)
+    ) {
+      text = text.slice(bracket[0].length).trim()
+    }
+  }
+
+  if (!text || text === title) return undefined
+  if (text.length > SUMMARY_MAX) text = `${text.slice(0, SUMMARY_MAX)}…`
+  return text
+}
+
+function rawId(item: NewsItem): string {
+  const id = item.id as unknown
+  if (typeof id === "string" && id.trim()) return id.trim()
+  if (typeof id === "number" && Number.isFinite(id)) return String(id)
+  if (Array.isArray(id)) {
+    const first = id.find(
+      entry => entry && typeof entry === "object" && typeof (entry as { href?: unknown }).href === "string",
+    ) as { href?: string } | undefined
+    if (first?.href) return first.href
+  }
+  return ""
+}
+
+export function sourceDisplayName(id: SourceID): string {
+  const source = sources[id]
+  if (!source) return id
+  return source.title ? `${source.name} · ${source.title}` : source.name
+}
+
+/** Single source response -> SignalItem[] (normalize fields only, never rewrite content) */
+export function toSignalItems(response: SourceResponse, sourceId: SourceID): SignalItem[] {
+  const label = sourceDisplayName(sourceId)
+  const items: SignalItem[] = []
+  const seen = new Set<string>()
+
+  for (const raw of response.items ?? []) {
+    if (!raw || typeof raw !== "object") continue
+    const title = cleanInline(raw.title)
+    if (!title) continue
+
+    const url = normalizeUrl(raw.url) || normalizeUrl(raw.mobileUrl)
+    const dedupeKey = url || title
+    if (seen.has(dedupeKey)) continue
+    seen.add(dedupeKey)
+
+    const createdAt = parseTimestamp(raw.pubDate) ?? parseTimestamp(raw.extra?.date) ?? 0
+    const info = raw.extra?.info
+    const extra = typeof info === "string" ? cleanInline(info) : ""
+
+    items.push({
+      id: `${sourceId}:${rawId(raw) || url || title}`,
+      title,
+      url,
+      md: cleanSummary(raw.extra?.hover, title),
+      extra: extra || undefined,
+      hover: typeof raw.extra?.hover === "string" ? raw.extra.hover : undefined,
+      createdAt,
+      source: label,
+      sourceId,
+      estimated: false,
+    })
+  }
+
+  return items
+}
+
+export interface KpiOptions {
+  now?: Date
+}
+
+export function computeKpis(
+  groups: SourceGroup[],
+  boardSourceIds: SourceID[],
+  items: SignalItem[],
+  activeSourceIds: Set<string>,
+  preferredGroupIds: string[],
+  options: KpiOptions = {},
+): KpiDatum[] {
+  const now = options.now ?? new Date()
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()
+  const startOfYesterday = startOfToday - DAY_MS
+
+  let today = 0
+  let yesterday = 0
+  for (const item of items) {
+    if (!item.createdAt) continue
+    if (item.createdAt >= startOfToday) today += 1
+    else if (item.createdAt >= startOfYesterday) yesterday += 1
+  }
+
+  const delta = yesterday > 0 ? ((today - yesterday) / yesterday) * 100 : 0
+
+  const kpis: KpiDatum[] = [
+    {
+      id: "today",
+      label: "今日新增",
+      value: today.toLocaleString("zh-CN"),
+      unit: "条",
+      delta,
+      base: yesterday,
+      // Feeds only keep a rolling window (30 items per source), so yesterday is
+      // systematically undercounted; below 100 items show "was N" instead of a
+      // noisy percentage.
+      smallBase: 100,
+      baseline: "较昨日",
+    },
+    {
+      id: "total",
+      label: "收录条目",
+      value: items.length.toLocaleString("zh-CN"),
+      unit: "条",
+      delta: null,
+      baseline: "全部来源",
+    },
+    {
+      id: "sources",
+      label: "覆盖来源",
+      value: activeSourceIds.size.toLocaleString("zh-CN"),
+      unit: "个",
+      delta: null,
+      baseline: `接入 ${boardSourceIds.length} 个`,
+    },
+  ]
+
+  // Group KPIs: prefer the board's configured groups, then fill up to two from the rest.
+  const chosen: SourceGroup[] = []
+  const groupById = new Map(groups.map(group => [group.id, group]))
+  for (const id of preferredGroupIds) {
+    const group = groupById.get(id)
+    if (group && !chosen.includes(group)) chosen.push(group)
+  }
+  for (const group of groups) {
+    if (chosen.length >= 2) break
+    if (!chosen.includes(group)) chosen.push(group)
+  }
+  for (const group of chosen.slice(0, 2)) {
+    const members = new Set<string>(group.sourceIds)
+    const count = items.filter(item => item.sourceId && members.has(item.sourceId)).length
+    kpis.push({
+      id: `group-${group.id}`,
+      label: group.label,
+      value: count.toLocaleString("zh-CN"),
+      unit: "条",
+      delta: null,
+      baseline: group.kpiBaseline ?? `${group.sourceIds.length} 个来源`,
+    })
+  }
+
+  return kpis
+}
+
+/** Aggregate items by source; share is a percentage (0-100) of the current set, sorted by count desc */
+export function computeRankedSources(boardSourceIds: SourceID[], items: SignalItem[]): RankedSource[] {
+  const counts = new Map<string, number>()
+  for (const item of items) {
+    if (!item.sourceId) continue
+    counts.set(item.sourceId, (counts.get(item.sourceId) ?? 0) + 1)
+  }
+
+  const labels = new Map(boardSourceIds.map(id => [id, sourceDisplayName(id)]))
+  const total = items.length
+  const rows: RankedSource[] = [...counts.entries()].map(([id, count]) => ({
+    id,
+    name: labels.get(id as SourceID) ?? id,
+    count,
+    share: total > 0 ? (count / total) * 100 : 0,
+  }))
+
+  rows.sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, "zh-CN"))
+  return rows
+}
+
+export function formatUpdated(updatedTime: number | null, refreshing: boolean): string | undefined {
+  if (!updatedTime) return refreshing ? "拉取中…" : undefined
+  if (refreshing) return "刷新中…"
+  const d = new Date(updatedTime)
+  if (Number.isNaN(d.getTime())) return undefined
+  const hh = String(d.getHours()).padStart(2, "0")
+  const mm = String(d.getMinutes()).padStart(2, "0")
+  return `${hh}:${mm} 更新`
+}

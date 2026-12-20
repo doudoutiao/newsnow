@@ -1,4 +1,5 @@
 export const updatedSourceIds = [
+  "nowcoder",
   "signal-arxiv-ai",
   "signal-openai",
   "signal-anthropic",

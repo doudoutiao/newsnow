@@ -1,11 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router"
-import { Column } from "~/components/column"
+import { BoardPage } from "~/components/board/board-page"
 
 export const Route = createFileRoute("/")({
   component: IndexComponent,
 })
 
 function IndexComponent() {
-  // 首页默认落在 AI 看板（tech 列）
-  return <Column id="tech" />
+  // The home page always lands on the AI board (tech column).
+  return <BoardPage column="tech" />
 }

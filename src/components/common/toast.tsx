@@ -1,51 +1,42 @@
-import { useCallback, useMemo, useRef } from "react"
-import { useMount, useWindowSize } from "react-use"
-import { useAutoAnimate } from "@formkit/auto-animate/react"
+import { useCallback, useEffect, useRef, useState } from "react"
+import { useAtomValue, useSetAtom } from "jotai"
+import { useMount } from "react-use"
+import { AlertTriangle, CheckCircle2, Info, X, XCircle } from "lucide-react"
 import type { ToastItem } from "~/atoms/types"
+import { toastAtom } from "~/hooks/useToast"
+import { cn } from "~/lib/utils"
 import { Timer } from "~/utils"
 
-const WIDTH = 320
+const TONES = {
+  success: { icon: CheckCircle2, className: "text-live" },
+  error: { icon: XCircle, className: "text-down" },
+  warning: { icon: AlertTriangle, className: "text-warn" },
+  info: { icon: Info, className: "text-accent" },
+} as const
+
 export function Toast() {
-  const { width } = useWindowSize()
-  const center = useMemo(() => {
-    const t = (width - WIDTH) / 2
-    return t > width * 0.9 ? width * 0.9 : t
-  }, [width])
   const toastItems = useAtomValue(toastAtom)
-  const [parent] = useAutoAnimate({ duration: 200 })
   return (
     <ol
-      ref={parent}
-      style={{
-        width: WIDTH,
-        left: center,
-      }}
-      className="absolute top-4 z-99 flex flex-col gap-2"
+      aria-live="polite"
+      className="pointer-events-none fixed left-1/2 top-4 z-[100] flex w-[min(380px,calc(100vw-32px))] -translate-x-1/2 flex-col gap-2"
     >
-      {
-        toastItems.map(k => <Item key={k.id} info={k} />)
-      }
+      {toastItems.map(item => <Item key={item.id} info={item} />)}
     </ol>
   )
 }
 
-const colors = {
-  success: "green",
-  error: "red",
-  warning: "orange",
-  info: "blue",
-}
-
 function Item({ info }: { info: ToastItem }) {
-  const color = colors[info.type ?? "info"]
+  const tone = TONES[info.type ?? "info"]
+  const Icon = tone.icon
   const setToastItems = useSetAtom(toastAtom)
   const hidden = useCallback((dismiss = true) => {
-    setToastItems(prev => prev.filter(k => k.id !== info.id))
+    setToastItems(prev => prev.filter(item => item.id !== info.id))
     if (dismiss) {
       info.onDismiss?.()
     }
   }, [info, setToastItems])
-  const timer = useRef<Timer>()
+  const timer = useRef<Timer | undefined>(undefined)
 
   useMount(() => {
     timer.current = new Timer(() => {
@@ -54,48 +45,42 @@ function Item({ info }: { info: ToastItem }) {
     return () => timer.current?.clear()
   })
 
-  const [hoverd, setHoverd] = useState(false)
+  const [hovered, setHovered] = useState(false)
   useEffect(() => {
-    if (hoverd) {
+    if (hovered) {
       timer.current?.pause()
     } else {
       timer.current?.resume()
     }
-  }, [hoverd])
+  }, [hovered])
 
   return (
     <li
-      className={$(
-        "bg-base rounded-lg shadow-xl relative",
-      )}
-      onMouseEnter={() => setHoverd(true)}
-      onMouseLeave={() => setHoverd(false)}
+      className="pointer-events-auto flex items-start gap-2.5 rounded-inner border border-line bg-card px-space-3 py-2.5 text-dense text-ink shadow-pop"
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
     >
-      <div className={$(
-        `bg-${color}-500 dark:bg-${color} bg-op-40! p2 backdrop-blur-5 rounded-lg w-full`,
-        "flex items-center gap-2",
-      )}
-      >
-        {
-          hoverd
-            ? <button type="button" className={`i-ph:x-circle color-${color}-500 i-ph:info`} onClick={() => hidden(false)} />
-            : <span className={`i-ph:info color-${color}-500 `} />
-        }
-        <div className="flex justify-between w-full">
-          <span className="op-90 dark:op-100">
-            {info.msg}
-          </span>
-          {info.action && (
+      <Icon className={cn("mt-0.5 size-4 shrink-0 stroke-[1.5]", tone.className)} aria-hidden />
+      <span className="min-w-0 flex-1">{info.msg}</span>
+      {info.action
+        ? (
             <button
               type="button"
-              className={`text-sm color-${color}-500 bg-base op-80 bg-op-50! px-1 rounded min-w-10 hover:bg-op-70!`}
+              className="shrink-0 rounded-pill border border-line-strong bg-soft px-2.5 py-0.5 text-label text-ink-2 transition-colors duration-fast ease-out hover:border-accent/40 hover:text-ink"
               onClick={info.action.onClick}
             >
               {info.action.label}
             </button>
-          )}
-        </div>
-      </div>
+          )
+        : null}
+      <button
+        type="button"
+        aria-label="关闭提示"
+        className="shrink-0 rounded-md p-0.5 text-muted transition-colors duration-fast ease-out hover:bg-soft hover:text-ink-2"
+        onClick={() => hidden(false)}
+      >
+        <X className="size-3.5 stroke-[1.5]" aria-hidden />
+      </button>
     </li>
   )
 }

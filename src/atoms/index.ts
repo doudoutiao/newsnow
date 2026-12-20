@@ -1,6 +1,7 @@
 import type { ColumnID, FixedColumnID, SourceID } from "@shared/types"
 import { fixedColumnIds, metadata } from "@shared/metadata"
 import type { Update } from "./types"
+import { getBoardSourceIds, isCategoryBoardColumn, sourcePrefsAtom } from "./sourcePrefs"
 
 export const focusSourcesAtom = atom((get) => {
   return get(primitiveMetadataAtom).data.focus
@@ -18,10 +19,17 @@ export const focusSourcesAtom = atom((get) => {
 
 export const currentColumnIDAtom = atom<ColumnID>("focus")
 
+/** Whether the "More" source manager dialog is open. */
+export const sourceManagerOpenAtom = atom(false)
+
 export const currentSourcesAtom = atom((get) => {
   const id = get(currentColumnIDAtom)
-  // 分类列（AI 看板 / 金融看板 / 国内 / 国际 / 体育）的源由 column 字段静态决定，
-  // 不进入用户可自定义的 metadata（localStorage）。
+  // The three top-level boards (AI / Finance / Other) derive their sources from
+  // the category metadata plus local user preferences (category overrides / hidden list).
+  if (isCategoryBoardColumn(id)) {
+    return getBoardSourceIds(id, get(sourcePrefsAtom))
+  }
+  // Legacy category columns fall back to the static metadata list.
   if (!(fixedColumnIds as readonly string[]).includes(id)) {
     return metadata[id].sources
   }

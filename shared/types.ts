@@ -2,12 +2,13 @@ import type { columns, fixedColumnIds } from "./metadata"
 import type { originSources } from "./pre-sources"
 
 /**
- * 来源的展示色名（历史字段，仅用于兼容上游源定义与 sources.json）。
- * 新版界面只使用语义色（accent / money / warn / neutral），不再按此字段动态生成样式。
+ * Legacy display color name kept for upstream source definitions and sources.json.
+ * The new UI uses only semantic colors (accent / money / warn / neutral) and no longer
+ * generates styles from this field.
  */
 export type Color = "primary" | "slate" | "gray" | "zinc" | "neutral" | "stone" | "red" | "orange" | "amber" | "yellow" | "lime" | "green" | "emerald" | "teal" | "cyan" | "sky" | "blue" | "indigo" | "violet" | "purple" | "fuchsia" | "pink" | "rose"
 
-/** 看板三分类：AI / 金融 / 其他 */
+/** The three board categories: AI / Finance / Other */
 export type SourceCategory = "ai" | "finance" | "other"
 
 type ConstSources = typeof originSources
@@ -78,8 +79,8 @@ export interface Source {
   type?: "hottest" | "realtime"
   column?: HiddenColumnID
   /**
-   * 看板分类（AI / 金融 / 其他）。未显式指定时由 column 推导：
-   * tech → ai，finance → finance，其余 → other。
+   * Board category (AI / Finance / Other). Derived from column when omitted:
+   * tech -> ai, finance -> finance, everything else -> other.
    */
   category?: SourceCategory
   home?: string

@@ -1,0 +1,173 @@
+/* =========================================================================
+ * NewsNow Signal Board design tokens and theme layer
+ * -------------------------------------------------------------------------
+ * Reuses the signalboard-ui token names and dark palette (low saturation,
+ * restrained, news readability first). Dark is the default; <html class="light">
+ * switches to a low-saturation light palette (not a plain inversion).
+ *
+ * Each color is declared twice: a hex value for plain CSS and an RGB triplet
+ * for Tailwind v3 opacity modifiers such as bg-accent/10 (<alpha-value>).
+ * Keep both in sync when changing a color.
+ * ========================================================================= */
+
+:root {
+  color-scheme: dark;
+
+  /* -- Surfaces and text (dark theme, default) --------------------------- */
+  --color-page: #0b0b0d;          /* page background */
+  --color-card: #141417;          /* card surface */
+  --color-soft: #1b1b1f;          /* hover / selected track / secondary surface */
+  --color-side: #0f0f12;          /* sidebar, header base */
+  --color-ink: #f2f2f4;           /* primary text */
+  --color-ink-2: #c3c3ca;         /* secondary text, inactive values */
+  --color-muted: #8b8b94;         /* labels, axes, footnotes (>= 4.5:1 on every surface) */
+
+  /* -- Lines -------------------------------------------------------------- */
+  --color-line: rgba(255, 255, 255, 0.08);
+  --color-line-strong: rgba(255, 255, 255, 0.16);
+
+  /* -- Semantic colors (low saturation; one meaning per hue) ------------- */
+  --color-accent: #8296c4;        /* primary / traffic / selection (AI board accent) */
+  --color-on-accent: #0b0b0d;
+  --color-money: #56a37f;         /* money / assets (finance board accent) */
+  --color-up: #56a37f;            /* favorable change */
+  --color-down: #cf6a5e;          /* unfavorable change (on a meaningful base) */
+  --color-warn: #c9a24a;          /* below threshold, near limit */
+  --color-tip: #1b2029;           /* tooltip surface */
+  --color-live: #4f9d76;          /* "live" breathing dot */
+
+  /* -- RGB companion channels -------------------------------------------- */
+  --color-page-rgb: 11 11 13;
+  --color-card-rgb: 20 20 23;
+  --color-soft-rgb: 27 27 31;
+  --color-side-rgb: 15 15 18;
+  --color-ink-rgb: 242 242 244;
+  --color-ink-2-rgb: 195 195 202;
+  --color-muted-rgb: 139 139 148;
+  --color-line-rgb: 255 255 255;
+  --color-line-alpha: 0.08;
+  --color-line-strong-alpha: 0.16;
+  --color-accent-rgb: 130 150 196;
+  --color-money-rgb: 86 163 127;
+  --color-up-rgb: 86 163 127;
+  --color-down-rgb: 207 106 94;
+  --color-warn-rgb: 201 162 74;
+  --color-tip-rgb: 27 32 41;
+  --color-live-rgb: 79 157 118;
+
+  /* -- Radii ------------------------------------------------------------- */
+  --radius-card: 16px;            /* cards */
+  --radius-inner: 12px;           /* nested cards, selected fills */
+  --radius-pill: 999px;           /* filter pills */
+  --radius-track: 3px;            /* share bar track */
+
+  /* -- Shadows (restrained layering only, no glow) ----------------------- */
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 1px 1px rgba(0, 0, 0, 0.24);
+  --shadow-lift: 0 10px 26px -14px rgba(0, 0, 0, 0.72), 0 2px 6px rgba(0, 0, 0, 0.38);
+  --shadow-pop: 0 18px 44px -14px rgba(0, 0, 0, 0.68), 0 0 0 1px rgba(255, 255, 255, 0.06);
+
+  /* -- Motion durations -------------------------------------------------- */
+  --duration-instant: 100ms;      /* tooltip fade-in */
+  --duration-fast: 140ms;         /* color / border transitions */
+  --duration-hover: 180ms;        /* card lift, filter switch */
+  --duration-enter: 420ms;        /* staggered list entrance */
+  --duration-morph: 320ms;        /* panel / drawer open and close */
+
+  /* -- Easing curves ------------------------------------------------------
+   * Critically damped spring sampled from x(t) = 1 - (1 + ωt)·e^(-ωt):
+   * quick start, steady settle, no overshoot (no bounce). ω=10 for entrance,
+   * ω=14 for hover.
+   * ------------------------------------------------------------------ */
+  --ease-spring: linear(
+    0 0%, 0.0661 4.2%, 0.2032 8.3%, 0.3554 12.5%, 0.4963 16.7%, 0.6161 20.8%,
+    0.7127 25%, 0.7881 29.2%, 0.8454 33.3%, 0.8883 37.5%, 0.9199 41.7%, 0.9429 45.8%,
+    0.9596 50%, 0.9715 54.2%, 0.98 58.3%, 0.986 62.5%, 0.9902 66.7%, 0.9932 70.8%,
+    0.9953 75%, 0.9967 79.2%, 0.9978 83.3%, 0.9985 87.5%, 0.9989 91.7%, 0.9993 95.8%,
+    0.9995 100%
+  );
+  --ease-spring-fast: linear(
+    0 0%, 0.1558 5%, 0.4082 10%, 0.6204 15%, 0.7689 20%, 0.8641 25%, 0.922 30%,
+    0.9561 35%, 0.9756 40%, 0.9866 45%, 0.9927 50%, 0.9961 55%, 0.9979 60%, 0.9989 65%,
+    0.9994 70%, 0.9997 75%, 0.9998 80%, 0.9999 85%, 1 90%, 1 95%, 1 100%
+  );
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);   /* panels / drawers */
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);  /* morphs */
+
+  --stagger-step: 45ms;           /* per-step delay for staggered list entrance */
+  --stagger-max: 8;               /* steps past the 8th item add no more delay */
+
+  /* -- Typography scale -------------------------------------------------- */
+  --font-sans: "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+    system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "SF Mono", "JetBrains Mono", ui-monospace, Menlo, monospace;
+
+  --text-micro: 11px;   /* axis labels, least important notes */
+  --text-label: 12px;   /* labels, sources, timestamps */
+  --text-dense: 13px;   /* dense tables and sub rows */
+  --text-base: 14px;    /* body baseline */
+  --text-panel: 15px;   /* panel titles */
+  --text-title: 16px;   /* section titles */
+  --text-kpi: 30px;     /* KPI values */
+
+  /* -- Spacing scale ----------------------------------------------------- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+}
+
+/* =========================================================================
+ * Light theme (low-saturation warm paper, not an inversion of dark; still
+ * uses only the accent / money / warn semantic hues).
+ * Activated by <html class="light"> (html carries class="dark" by default).
+ * ========================================================================= */
+:root.light {
+  color-scheme: light;
+
+  --color-page: #f4f3ef;
+  --color-card: #fbfaf7;
+  --color-soft: #eae9e4;
+  --color-side: #efeee9;
+  --color-ink: #1b1b1e;
+  --color-ink-2: #404047;
+  --color-muted: #67676f;
+
+  --color-line: rgba(24, 24, 28, 0.10);
+  --color-line-strong: rgba(24, 24, 28, 0.20);
+
+  --color-accent: #4d6494;
+  --color-on-accent: #ffffff;
+  --color-money: #2f7d5b;
+  --color-up: #2f7d5b;
+  --color-down: #b0523f;
+  --color-warn: #8a6a24;
+  --color-tip: #eef0f4;
+  --color-live: #3b8263;
+
+  --color-page-rgb: 244 243 239;
+  --color-card-rgb: 251 250 247;
+  --color-soft-rgb: 234 233 228;
+  --color-side-rgb: 239 238 233;
+  --color-ink-rgb: 27 27 30;
+  --color-ink-2-rgb: 64 64 71;
+  --color-muted-rgb: 103 103 111;
+  --color-line-rgb: 24 24 28;
+  --color-line-alpha: 0.10;
+  --color-line-strong-alpha: 0.20;
+  --color-accent-rgb: 77 100 148;
+  --color-money-rgb: 47 125 91;
+  --color-up-rgb: 47 125 91;
+  --color-down-rgb: 176 82 63;
+  --color-warn-rgb: 138 106 36;
+  --color-tip-rgb: 238 240 244;
+  --color-live-rgb: 59 130 99;
+
+  --shadow-card: 0 1px 2px rgba(24, 24, 28, 0.06), 0 1px 1px rgba(24, 24, 28, 0.04);
+  --shadow-lift: 0 10px 26px -14px rgba(24, 24, 28, 0.20), 0 2px 6px rgba(24, 24, 28, 0.06);
+  --shadow-pop: 0 18px 44px -14px rgba(24, 24, 28, 0.18), 0 0 0 1px rgba(24, 24, 28, 0.06);
+}

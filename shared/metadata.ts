@@ -70,7 +70,7 @@ export const metadata: Metadata = typeSafeObjectFromEntries(typeSafeObjectEntrie
         name: v.zh,
         sources: updatedSourceIds.filter(id => sources[id] && !sources[id].redirect),
       }]
-    // 三看板分类列：直接按源的 category 元数据取源（AI / 金融 / 其他）
+    // Three board columns: select sources by their category metadata (AI / Finance / Other).
     case "tech":
       return [k, {
         name: v.zh,

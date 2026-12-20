@@ -1,9 +1,10 @@
 import { createFileRoute, redirect } from "@tanstack/react-router"
 import type { ColumnID } from "@shared/types"
 import { fixedColumnIds, hiddenColumns } from "@shared/metadata"
-import { Column } from "~/components/column"
+import { BoardPage } from "~/components/board/board-page"
 
-// 分类列（国内 / 国际 / AI 看板 / 金融看板 / 体育）也允许直接访问：/c/tech、/c/finance 等
+// Accept category columns (including /c/tech, /c/finance, /c/other) as direct routes.
+// The top navigation only exposes AI / Finance / Other; legacy columns stay routable for compatibility.
 const validColumnIds = [...fixedColumnIds, ...hiddenColumns] as ColumnID[]
 
 export const Route = createFileRoute("/c/$column")({
@@ -27,5 +28,5 @@ export const Route = createFileRoute("/c/$column")({
 
 function SectionComponent() {
   const { column } = Route.useParams()
-  return <Column id={column} />
+  return <BoardPage column={column} />
 }

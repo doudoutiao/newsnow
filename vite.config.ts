@@ -2,7 +2,6 @@ import { join } from "node:path"
 import { defineConfig } from "vite"
 import react from "@vitejs/plugin-react-swc"
 import { TanStackRouterVite } from "@tanstack/router-plugin/vite"
-import unocss from "unocss/vite"
 import unimport from "unimport/unplugin"
 import dotenv from "dotenv"
 import nitro from "./nitro.config"
@@ -37,7 +36,6 @@ export default defineConfig({
       ],
       dts: "imports.app.d.ts",
     }),
-    unocss(),
     react(),
     pwa(),
     nitro(),
