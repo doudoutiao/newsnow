@@ -560,6 +560,43 @@ export const originSources = {
     interval: Time.Fast,
     home: "https://www.investing.com/",
   },
+
+  // ===== AI 看板补齐：模型厂商官方动态 =====
+  "signal-qwen": {
+    name: "通义千问 Qwen",
+    color: "purple",
+    column: "tech",
+    interval: Time.Slow,
+    home: "https://qwenlm.github.io/blog/",
+  },
+  "signal-gemini": {
+    name: "Gemini",
+    color: "blue",
+    column: "tech",
+    interval: Time.Slow,
+    home: "https://blog.google/technology/ai/",
+  },
+  "signal-kimi": {
+    name: "Kimi",
+    color: "gray",
+    column: "tech",
+    interval: Time.Common,
+    home: "https://www.kimi.com/blog",
+  },
+  "signal-minimax": {
+    name: "MiniMax",
+    color: "pink",
+    column: "tech",
+    interval: Time.Common,
+    home: "https://www.minimaxi.com/news",
+  },
+  "signal-seed": {
+    name: "字节 Seed",
+    color: "cyan",
+    column: "tech",
+    interval: Time.Slow,
+    home: "https://seed.bytedance.com/zh/blog",
+  },
 } as const satisfies Record<string, OriginSource>
 
 export function genSources() {

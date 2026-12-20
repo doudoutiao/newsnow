@@ -72,6 +72,89 @@ const marketwatch = defineRSSSource("https://feeds.content.dowjones.io/public/rs
 // Investing.com 快讯（官方 RSS；国内出口 IP 会被 Cloudflare 403，境外节点正常）
 const investing = defineRSSSource("https://www.investing.com/rss/news.rss")
 
+// ===== 模型厂商官方动态 =====
+
+// 阿里通义千问 Qwen：官方博客（GitHub Pages，Jekyll Atom feed）
+const qwen = defineRSSSource("https://qwenlm.github.io/blog/index.xml")
+
+// Google Gemini：blog.google 的 AI 分类官方 RSS
+const gemini = defineRSSSource("https://blog.google/technology/ai/rss/")
+
+// 月之暗面 Kimi：官网无 RSS，解析官方博客列表页（服务端渲染）
+const kimi = defineSource(async () => {
+  const response: any = await myFetch("https://www.kimi.com/en/blog/")
+  const $ = cheerio.load(response)
+  const seen = new Set<string>()
+  const news: NewsItem[] = []
+
+  $("a[href^='/en/blog/']").each((_, el) => {
+    const $el = $(el)
+    const path = $el.attr("href") ?? ""
+    if (path === "/en/blog/" || seen.has(path)) return
+    const title = $el.text().trim()
+    if (!title) return
+    seen.add(path)
+    news.push({
+      id: path,
+      title,
+      url: `https://www.kimi.com${path}`,
+    })
+  })
+
+  if (!news.length) throw new Error("Cannot fetch kimi blog")
+  return news
+})
+
+// MiniMax：官网无 RSS，解析官方 news 列表页（服务端渲染）
+const minimax = defineSource(async () => {
+  const response: any = await myFetch("https://www.minimaxi.com/news")
+  const $ = cheerio.load(response)
+  const seen = new Set<string>()
+  const news: NewsItem[] = []
+
+  $("a[href^='/blog/'], a[href^='/news/']").each((_, el) => {
+    const $el = $(el)
+    const path = $el.attr("href") ?? ""
+    if (seen.has(path)) return
+    const title = $el.text().trim()
+    if (!title) return
+    seen.add(path)
+    news.push({
+      id: path,
+      title,
+      url: `https://www.minimaxi.com${path}`,
+    })
+  })
+
+  if (!news.length) throw new Error("Cannot fetch minimax news")
+  return news
+})
+
+// 字节 Seed：博客列表页是纯客户端渲染（SSR 拿不到标题），
+// 改用官方 sitemap.xml 取 /blog/ 条目与更新时间，标题由 slug 生成。
+const seed = defineSource(async () => {
+  const xml: any = await myFetch("https://seed.bytedance.com/sitemap.xml", { responseType: "text" })
+  const news: NewsItem[] = []
+
+  for (const block of String(xml).match(/<url>[\s\S]*?<\/url>/g) ?? []) {
+    const loc = /<loc>([^<]+)<\/loc>/.exec(block)?.[1]
+    if (!loc || !loc.includes("/blog/")) continue
+    const lastmod = /<lastmod>([^<]+)<\/lastmod>/.exec(block)?.[1]
+    const slug = loc.split("/blog/")[1] ?? ""
+    const title = slug.replace(/-/g, " ").replace(/\b\w/g, c => c.toUpperCase())
+    if (!title) continue
+    news.push({
+      id: loc,
+      title,
+      url: loc,
+      pubDate: lastmod ? Date.parse(lastmod) : undefined,
+    })
+  }
+
+  if (!news.length) throw new Error("Cannot fetch seed sitemap")
+  return news.sort((a, b) => (b.pubDate ?? 0) - (a.pubDate ?? 0))
+})
+
 export default defineSource({
   "signal-arxiv-ai": arxivAI,
   "signal-openai": openai,
@@ -81,4 +164,9 @@ export default defineSource({
   "signal-cnbc": cnbc,
   "signal-marketwatch": marketwatch,
   "signal-investing": investing,
+  "signal-qwen": qwen,
+  "signal-gemini": gemini,
+  "signal-kimi": kimi,
+  "signal-minimax": minimax,
+  "signal-seed": seed,
 })

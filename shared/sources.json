@@ -639,5 +639,40 @@
     "home": "https://www.investing.com/",
     "color": "emerald",
     "interval": 300000
+  },
+  "signal-qwen": {
+    "name": "通义千问 Qwen",
+    "column": "tech",
+    "home": "https://qwenlm.github.io/blog/",
+    "color": "purple",
+    "interval": 3600000
+  },
+  "signal-gemini": {
+    "name": "Gemini",
+    "column": "tech",
+    "home": "https://blog.google/technology/ai/",
+    "color": "blue",
+    "interval": 3600000
+  },
+  "signal-kimi": {
+    "name": "Kimi",
+    "column": "tech",
+    "home": "https://www.kimi.com/blog",
+    "color": "gray",
+    "interval": 1800000
+  },
+  "signal-minimax": {
+    "name": "MiniMax",
+    "column": "tech",
+    "home": "https://www.minimaxi.com/news",
+    "color": "pink",
+    "interval": 1800000
+  },
+  "signal-seed": {
+    "name": "字节 Seed",
+    "column": "tech",
+    "home": "https://seed.bytedance.com/zh/blog",
+    "color": "cyan",
+    "interval": 3600000
   }
 }
