@@ -15,6 +15,7 @@ import {
 import { FilterTabs } from "~/components/signalboard/filter-tabs"
 import { SourceIcon } from "~/components/source-icon"
 import { Button } from "~/components/ui/button"
+import { sourceAccentStyle } from "~/lib/source-accent"
 import { useLogin } from "~/hooks/useLogin"
 import { cn } from "~/lib/utils"
 
@@ -241,7 +242,8 @@ export function SourceManager() {
                   {filteredRows.map(row => (
                     <li
                       key={row.id}
-                      className="flex flex-col gap-2 rounded-inner border border-line bg-page/40 px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between"
+                      style={sourceAccentStyle(row.id)}
+                      className="flex flex-col gap-2 rounded-inner border border-line bg-page/40 px-3 py-2.5 transition-colors duration-fast ease-out hover:border-src/40 sm:flex-row sm:items-center sm:justify-between"
                     >
                       <div className="flex min-w-0 items-center gap-2.5">
                         <SourceIcon id={row.id} name={row.name} className="size-7 rounded-md text-micro" />

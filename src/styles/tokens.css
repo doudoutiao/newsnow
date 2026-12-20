@@ -36,6 +36,11 @@
   --color-tip: #1b2029;           /* tooltip surface */
   --color-live: #4f9d76;          /* "live" breathing dot */
 
+  /* -- Per-source monochromatic accent (hue + offsets are set inline) ---- */
+  --src-s: 38%;                   /* base saturation, dark theme */
+  --src-l: 70%;                   /* accent lightness: borders, icon tint, dots */
+  --src-ink-l: 70%;               /* accent text lightness: tags, rank badges, hovers */
+
   /* -- RGB companion channels -------------------------------------------- */
   --color-page-rgb: 11 11 13;
   --color-card-rgb: 20 20 23;
@@ -148,6 +153,12 @@
   --color-warn: #8a6a24;
   --color-tip: #eef0f4;
   --color-live: #3b8263;
+
+  /* Per-source monochromatic accent: darker than the dark theme so the tinted
+   * borders stay quiet and tag text keeps >= 4.5:1 contrast on the card. */
+  --src-s: 40%;
+  --src-l: 36%;
+  --src-ink-l: 27%;
 
   --color-page-rgb: 244 243 239;
   --color-card-rgb: 251 250 247;

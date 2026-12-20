@@ -34,6 +34,10 @@ const config: Config = {
         "warn": "rgb(var(--color-warn-rgb) / <alpha-value>)",
         "tip": "rgb(var(--color-tip-rgb) / <alpha-value>)",
         "live": "rgb(var(--color-live-rgb) / <alpha-value>)",
+        // Per-source monochromatic accent: hue/offsets come from the source id,
+        // base saturation/lightness from theme tokens (--src-s / --src-l).
+        "src": "hsl(var(--src-h, 220) calc(var(--src-s) + var(--src-s-offset, 0%)) calc(var(--src-l) + var(--src-l-offset, 0%)) / <alpha-value>)",
+        "src-ink": "hsl(var(--src-h, 220) calc(var(--src-s) + var(--src-s-offset, 0%)) calc(var(--src-ink-l) + var(--src-l-offset, 0%)) / <alpha-value>)",
       },
       fontFamily: {
         sans: ["var(--font-sans)"],

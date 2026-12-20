@@ -9,11 +9,11 @@ import { Skeleton } from "~/components/ui/skeleton"
 import { cn } from "~/lib/utils"
 import type { SourceState } from "~/hooks/useBoardSources"
 import { formatRelativeTime } from "~/lib/signal"
+import { sourceAccentStyle } from "~/lib/source-accent"
 
 export interface SourceBlockProps {
   id: SourceID
   state: SourceState
-  variant?: "accent" | "money" | "neutral"
   onRefresh: (id: SourceID) => void
 }
 
@@ -29,13 +29,13 @@ function statusText(state: SourceState): string {
  * Source block: one source per card in the board grid.
  * Header carries source identity, update state and a per-source refresh action;
  * the body lists this source's own items (hottest = ranked, others = timeline).
+ * Every card gets its own monochromatic accent derived from the source id
+ * (border, icon tint, status dot, title tag, hover line and item hover).
  */
-export function SourceBlock({ id, state, variant = "accent", onRefresh }: SourceBlockProps) {
+export function SourceBlock({ id, state, onRefresh }: SourceBlockProps) {
   const source = sources[id]
   const items = state.items
   const isHottest = source?.type === "hottest"
-  const dotClass = variant === "money" ? "bg-money" : variant === "neutral" ? "bg-muted" : "bg-accent"
-  const nameHoverClass = variant === "money" ? "hover:text-money" : "hover:text-accent"
   const currentState = state.isError && items.length === 0
     ? "error"
     : state.isPending && items.length === 0
@@ -48,13 +48,14 @@ export function SourceBlock({ id, state, variant = "accent", onRefresh }: Source
     <article
       data-source-id={id}
       data-source-state={currentState}
+      style={sourceAccentStyle(id)}
       className={cn(
-        "group flex h-[480px] min-w-0 flex-col overflow-hidden rounded-card border border-line bg-card shadow-card",
+        "source-block group flex h-[480px] min-w-0 flex-col overflow-hidden rounded-card border border-src/25 bg-card shadow-card",
         "transition-[transform,border-color,box-shadow] duration-hover ease-out",
-        "hover:-translate-y-0.5 hover:border-line-strong hover:shadow-lift",
+        "hover:-translate-y-0.5 hover:border-src/[0.55] hover:shadow-lift",
       )}
     >
-      <header className="flex items-start justify-between gap-2 px-space-4 pb-space-3 pt-space-4">
+      <header className="source-block-header flex items-start justify-between gap-2 px-space-4 pb-space-3 pt-space-4">
         <div className="flex min-w-0 items-center gap-space-2.5">
           <SourceIcon id={id} name={source?.name ?? id} />
           <div className="min-w-0">
@@ -66,10 +67,7 @@ export function SourceBlock({ id, state, variant = "accent", onRefresh }: Source
                       target="_blank"
                       rel="noreferrer"
                       title={source.desc}
-                      className={cn(
-                        "truncate text-panel font-semibold tracking-[-0.01em] text-ink transition-colors duration-fast ease-out",
-                        nameHoverClass,
-                      )}
+                      className="truncate text-panel font-semibold tracking-[-0.01em] text-ink transition-colors duration-fast ease-out hover:text-src-ink"
                     >
                       {source.name}
                     </a>
@@ -81,7 +79,7 @@ export function SourceBlock({ id, state, variant = "accent", onRefresh }: Source
                   )}
               {source?.title
                 ? (
-                    <span className="shrink-0 rounded-pill bg-soft px-1.5 py-0.5 text-micro text-muted">
+                    <span className="source-block-pill max-w-[8em] shrink-0 truncate rounded-pill bg-src/[0.10] px-1.5 py-0.5 text-micro text-src-ink">
                       {source.title}
                     </span>
                   )
@@ -90,7 +88,7 @@ export function SourceBlock({ id, state, variant = "accent", onRefresh }: Source
             <p className="mt-0.5 flex items-center gap-1.5 text-label text-muted">
               <span
                 aria-hidden
-                className={cn("size-1.5 shrink-0 rounded-full", state.isError ? "bg-warn" : dotClass)}
+                className={cn("size-1.5 shrink-0 rounded-full", state.isError ? "bg-warn" : "bg-src")}
               />
               <span className={cn("truncate", state.isError && "text-warn")}>{statusText(state)}</span>
               {items.length > 0
@@ -113,7 +111,7 @@ export function SourceBlock({ id, state, variant = "accent", onRefresh }: Source
           disabled={state.isFetching}
           title={`刷新 ${source?.name ?? id}`}
           aria-label={`刷新 ${source?.name ?? id}`}
-          className="inline-flex size-7 shrink-0 items-center justify-center rounded-pill text-muted transition-colors duration-fast ease-out hover:bg-soft hover:text-ink disabled:opacity-50"
+          className="inline-flex size-7 shrink-0 items-center justify-center rounded-pill text-muted transition-colors duration-fast ease-out hover:bg-src/10 hover:text-src-ink disabled:opacity-50"
         >
           <RefreshCw className={cn("size-3.5 stroke-[1.5]", state.isFetching && "animate-spin")} aria-hidden />
         </button>
@@ -215,9 +213,9 @@ function HottestList({ items }: { items: SignalItem[] }) {
         <li key={item.id}>
           <ItemLink
             item={item}
-            className="group/item flex items-start gap-2.5 rounded-inner px-2 py-2 transition-colors duration-fast ease-out hover:bg-soft/70"
+            className="group/item flex items-start gap-2.5 rounded-inner px-2 py-2 transition-colors duration-fast ease-out hover:bg-src/[0.08]"
           >
-            <span className="mt-px grid size-5 shrink-0 place-items-center rounded-md bg-soft text-micro tnum text-muted">
+            <span className="mt-px grid size-5 shrink-0 place-items-center rounded-md bg-src/[0.10] text-micro tnum text-src-ink">
               {index + 1}
             </span>
             <span className="min-w-0 flex-1">
@@ -260,7 +258,7 @@ function TimelineList({ items }: { items: SignalItem[] }) {
           <li key={item.id} className="border-b border-line/70 last:border-b-0">
             <ItemLink
               item={item}
-              className="group/item block rounded-inner px-2 py-2.5 transition-colors duration-fast ease-out hover:bg-soft/70"
+              className="group/item block rounded-inner px-2 py-2.5 transition-colors duration-fast ease-out hover:bg-src/[0.08]"
             >
               {hasMeta
                 ? (

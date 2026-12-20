@@ -49,6 +49,18 @@
   animation-delay: calc(var(--sb-index, 0) * var(--stagger-step));
 }
 
+/* Source block accent container: a five-column card (about 230-300px wide)
+ * hides the secondary title pill instead of squeezing or overflowing it. */
+.source-block {
+  container-type: inline-size;
+}
+
+@container (max-width: 252px) {
+  .source-block-pill {
+    display: none;
+  }
+}
+
 /* Native scrollbar: thin, low-contrast and theme-aware. */
 * {
   scrollbar-width: thin;

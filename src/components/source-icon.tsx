@@ -1,9 +1,11 @@
 import { useState } from "react"
 import type { SourceID } from "@shared/types"
+import { sourceAccentStyle } from "~/lib/source-accent"
 import { cn } from "~/lib/utils"
 
 /**
  * Source icon with graceful fallback: full id icon -> first-segment icon -> initial letter.
+ * The frame is tinted with the source's own monochromatic accent.
  */
 export function SourceIcon({
   id,
@@ -18,8 +20,9 @@ export function SourceIcon({
 
   return (
     <span
+      style={sourceAccentStyle(id)}
       className={cn(
-        "relative grid size-8 shrink-0 place-items-center overflow-hidden rounded-[10px] border border-line bg-soft text-label text-muted",
+        "relative grid size-8 shrink-0 place-items-center overflow-hidden rounded-[10px] border border-src/30 bg-src/[0.12] text-label text-src-ink",
         className,
       )}
     >

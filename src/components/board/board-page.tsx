@@ -28,7 +28,6 @@ import { cn } from "~/lib/utils"
 export function BoardPage({ column }: { column: ColumnID }) {
   const fallbackName = metadata[column]?.name ?? column
   const meta = getBoardMeta(column, fallbackName)
-  const sourceVariant = meta.sourceVariant === "money" ? "money" : "accent"
 
   useTitle(`NewsNow | ${meta.title}`)
 
@@ -155,7 +154,7 @@ export function BoardPage({ column }: { column: ColumnID }) {
                 />
               )
             : loading
-              ? <SourceGridSkeleton count={Math.min(6, sourceIds.length)} />
+              ? <SourceGridSkeleton count={Math.min(10, sourceIds.length)} />
               : visibleSourceIds.length === 0
                 ? (
                     <EmptyState
@@ -175,7 +174,6 @@ export function BoardPage({ column }: { column: ColumnID }) {
                             key={id}
                             id={id}
                             state={state}
-                            variant={sourceVariant}
                             onRefresh={data.refreshOne}
                           />
                         )
